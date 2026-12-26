@@ -1,0 +1,59 @@
+# Bit Form – Bachs Gateway
+
+An independently installable WordPress plugin intended to connect Bachs payments with Bit Form Pro.
+
+## Project status
+
+**Research and compatibility phase — sandbox-only.** This repository is the canonical project repository. No payment code or live-payment capability has been released yet.
+
+### Confirmed integration facts
+
+- Bit Form's published payment documentation lists six built-in gateways: PayPal, Stripe, Razorpay, Mollie, Square and Authorize.net.
+- Bit Form Pro documents a Custom Payment Webhook for third-party gateways. The documented flow requires `formID`, `entryID` and `fieldKey` metadata, a `bitform_custom_payment_verify` filter that explicitly returns `true` after independent verification, and the `bitform_custom_payment_transaction_success` action to save payment details.
+- Bit Form's public documentation does not currently describe a supported API for registering a new gateway in its native Available Payment Gateways / Connected Accounts UI. We will not patch undocumented Bit Form internals or describe the webhook adapter as native gateway registration.
+- Bachs provides separate sandbox credentials and API base URL. Sandbox charges are simulated. Its checkout API supports server-created checkout sessions and signed webhook confirmation.
+- Bachs webhook V2 signatures use `X-Bachs-Signature-V2`, with HMAC-SHA256 over `<timestamp>.<raw request body>`; the timestamp should be checked for freshness and event IDs deduplicated.
+
+## Integration decision
+
+The first safe implementation target is a **Bit Form Pro custom-payment adapter** packaged as a standalone WordPress plugin. It will use only the documented Bit Form verification and success hooks. This is a supported documented integration path, but it is **not equivalent to a native gateway tile/account connector**.
+
+A true native gateway listing remains a compatibility blocker until Bit Apps supplies or confirms a supported gateway registration contract (or we can verify one in the licensed plugin source with permission). We will keep the adapter boundary modular so a native adapter can be added later without rewriting the Bachs client.
+
+## Safety boundaries
+
+- Sandbox only during development; live mode stays unavailable/disabled.
+- Bachs secret keys and webhook secrets stay server-side and must never be committed.
+- Browser return/redirect is not proof of payment.
+- Verify Bachs signatures against the raw body before trusting an event.
+- Check event freshness, event type, checkout/payment reference, amount, currency and Bit Form metadata before accepting payment.
+- Persist processed event IDs and make webhook handling idempotent.
+- Use server-side idempotency keys when creating checkout sessions.
+- Do not store or handle raw card data.
+- Never mark an entry paid based solely on browser-supplied values.
+
+## Planned milestones
+
+1. **Research baseline** — confirm Bit Form Pro requirements and Bachs API/webhook contract. (In progress.)
+2. **Plugin foundation** — activation checks, settings, environment separation, diagnostics and uninstall-safe behavior.
+3. **Bachs sandbox client** — server-side checkout creation with strict input validation and idempotency.
+4. **Webhook verification** — raw-body signature verification, timestamp tolerance, event deduplication and payment reconciliation.
+5. **Bit Form Pro adapter** — documented verification filter and payment-success action; save payment only after verified server-side confirmation.
+6. **Automated tests** — signature, replay, duplicate event, wrong amount/currency/reference, missing metadata, API failure and compatibility tests.
+7. **Local WordPress QA** — install and test against the user's licensed Bit Form Pro installation and a Bachs sandbox account.
+8. **Native gateway feasibility** — revisit only with a supported Bit Form extension contract.
+
+## Requirements (provisional)
+
+- WordPress and PHP minimums will be set after the supported Bit Form Pro compatibility range is verified.
+- Bit Form Pro is required for payment fields and its documented custom-payment webhook.
+- A Bachs sandbox account and appropriately scoped sandbox API key are required for end-to-end payment tests.
+
+## Documentation
+
+- [Compatibility findings](docs/compatibility.md)
+- [Architecture and security design](docs/architecture.md)
+
+## Development policy
+
+No production credentials, live transactions, undocumented Bit Form internals, or bypasses of Bit Form licensing. Every milestone must include reproducible tests and an explicit readiness report.
