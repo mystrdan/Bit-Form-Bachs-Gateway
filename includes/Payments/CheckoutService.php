@@ -82,7 +82,7 @@ final class CheckoutService
         ));
 
         if (!$created) {
-            return new \WP_Error('bfbg_transaction_store_failed', __('The checkout was created but could not be safely linked to the form entry. Do not retry payment; contact the site administrator.', 'bit-form-bachs-gateway'));
+            return new \WP_Error('bfbg_transaction_store_failed', __('The checkout was created but could not be safely linked to a local transaction. Do not retry payment; contact the site administrator.', 'bit-form-bachs-gateway'));
         }
 
         return array(
