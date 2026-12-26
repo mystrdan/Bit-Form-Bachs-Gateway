@@ -61,6 +61,8 @@ final class Settings
         }
 
         $settings = $this->get();
+        $bitform_status = (new \BFBG\BitForm\Compatibility())->get_status();
+        $fluent_status = (new \BFBG\FluentForms\Compatibility())->get_status();
         ?>
         <div class="wrap">
             <h1><?php echo esc_html__('Bit Form – Bachs Gateway', 'bit-form-bachs-gateway'); ?></h1>
@@ -106,6 +108,24 @@ final class Settings
                 <?php wp_nonce_field('bfbg_test_connection', 'bfbg_test_nonce'); ?>
                 <?php submit_button(__('Test Bachs sandbox connection', 'bit-form-bachs-gateway'), 'secondary'); ?>
             </form>
+            <hr>
+            <h2><?php echo esc_html__('Integration availability', 'bit-form-bachs-gateway'); ?></h2>
+            <table class="widefat striped" style="max-width: 760px">
+                <tbody>
+                    <tr>
+                        <th><?php echo esc_html__('Standalone checkout', 'bit-form-bachs-gateway'); ?></th>
+                        <td><?php echo esc_html__('Available in this sandbox development build; end-to-end site test still required.', 'bit-form-bachs-gateway'); ?></td>
+                    </tr>
+                    <tr>
+                        <th><?php echo esc_html__('Bit Form Pro custom payment API', 'bit-form-bachs-gateway'); ?></th>
+                        <td><?php echo esc_html($bitform_status['supported'] ? __('API detected; licensed Pro end-to-end test still required.', 'bit-form-bachs-gateway') : __('Not detected. Standalone checkout is unaffected.', 'bit-form-bachs-gateway')); ?></td>
+                    </tr>
+                    <tr>
+                        <th><?php echo esc_html__('Fluent Forms Pro payment API', 'bit-form-bachs-gateway'); ?></th>
+                        <td><?php echo esc_html($fluent_status['supported'] ? __('API detected; Bachs processor is not yet enabled.', 'bit-form-bachs-gateway') : __('Not detected. Standalone checkout is unaffected.', 'bit-form-bachs-gateway')); ?></td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
         <?php
     }
