@@ -57,7 +57,19 @@ Keys are sent as Bearer credentials. The integration needs only the least-privil
 
 ### Checkout and confirmation
 
-Bachs documents server-side creation of checkout sessions using `POST /v1/checkout-sessions`, with an `Idempotency-Key` header. The server retains the checkout identifier and links it to the pending WordPress/Bit Form transaction. The exact hosted-redirect request/response schema must be pinned to the current Checkout API reference before implementation; embedded Elements examples are not to be mistaken for hosted checkout.
+Bachs documents server-side creation of checkout sessions using `POST /v1/checkout-sessions`, with an `Idempotency-Key` header. The server retains the checkout identifier and links it to the pending WordPress/Bit Form transaction. The current Elements guide documents an embedded flow: create a session with `ui_mode: "embedded"`, receive `checkout_id` plus `client_secret` (and `checkout_url: null`), then initialize `window.Bachs().initCheckout({ clientSecret })` in the browser. The guide explicitly supports crypto through the embedded checkout: select `crypto`, choose from `checkout.cryptoAssets`, call `checkout.confirm()`, and render the returned deposit instructions. The customer-facing Bit Form experience therefore needs a front-end adapter that mounts the Bachs checkout UI; a plain redirect URL must not be assumed for embedded mode. The hosted/overlay checkout flow remains a separate API mode and must be pinned to its own current reference before implementation.
+
+### Embedded crypto checkout details
+
+The Elements guide documents these browser-side steps after the server creates the session:
+
+- Load the sandbox script `https://sandbox-checkout.bachs.io/v1/bachs.js` (do not load the older overlay script on the same page).
+- Initialize with the server-issued `client_secret`; never expose the secret API key.
+- Switch to `crypto`, select a valid `code` from `checkout.cryptoAssets`, and call `checkout.confirm()`.
+- Render the returned crypto instructions, including address, asset, network, amount, memo, expiry and QR payload when present.
+- Treat the browser result only as UI state. Wait for the signed server webhook before marking the Bit Form entry paid.
+
+The documented Elements API also exposes `cryptoDeposit` states such as `awaiting_payment`, `partially_paid` and `expired`; partial payment must not be treated as full settlement.
 
 ### Webhook contract
 
@@ -97,7 +109,9 @@ Bit Form release notes show why pair testing matters: Bit Form 3.4.0 raised the 
 | Bit Form custom payment callback | Verification filter + success action documented | Documented |
 | Bit Form native gateway registration | No public extension contract found | Blocked / unconfirmed |
 | Bachs sandbox credentials | Separate sandbox API and simulated charges | Documented |
-| Bachs checkout creation | Server-side checkout sessions and idempotency documented | Documented; hosted mode details to pin |
+| Bachs embedded checkout creation | `ui_mode: embedded`, `checkout_id`, `client_secret`; browser initializes Elements | Documented; not yet implemented |
+| Bachs embedded crypto selection | `cryptoAssets`, `updateCryptoAsset()`, deposit instructions | Documented; not yet implemented |
+| Bachs hosted checkout | Separate hosted/overlay mode | Not yet pinned |
 | Bachs webhook verification | V2 HMAC signature and event ID documented | Documented |
 | End-to-end runtime compatibility | Requires installed Bit Form Pro and Bachs sandbox | Not yet tested |
 
