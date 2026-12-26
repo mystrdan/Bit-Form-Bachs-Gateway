@@ -45,18 +45,45 @@
 
     function initialize(root) {
         var button = root.querySelector('.bfbg-start');
+        var cancelButton = root.querySelector('.bfbg-cancel');
         var paymentContainer = root.querySelector('.bfbg-payment-element');
         var config = root.getAttribute('data-config');
         var nonce = root.getAttribute('data-nonce');
         var checkoutUrl = root.getAttribute('data-rest');
         var statusUrl = root.getAttribute('data-status');
         var checkout = null;
+        var sessionData = null;
         var paymentToken = '';
         var ready = false;
         var busy = false;
 
         if (!button || !paymentContainer) {
             return;
+        }
+
+
+        if (cancelButton) {
+            cancelButton.addEventListener('click', async function () {
+                if (!checkout || busy || typeof checkout.cancelPayment !== 'function') {
+                    return;
+                }
+                busy = true;
+                cancelButton.disabled = true;
+                try {
+                    var cancelled = await checkout.cancelPayment();
+                    if (cancelled) {
+                        cancelButton.hidden = true;
+                        showMessage(root, 'Payment attempt cancelled. You can choose another method.', 'ready');
+                    } else {
+                        showMessage(root, 'This payment attempt cannot be cancelled yet. Follow the instructions in the payment panel.', 'pending');
+                    }
+                } catch (error) {
+                    showMessage(root, error && error.message ? error.message : 'The payment attempt could not be cancelled.', 'error');
+                } finally {
+                    busy = false;
+                    cancelButton.disabled = false;
+                }
+            });
         }
 
         button.addEventListener('click', async function () {
@@ -69,13 +96,13 @@
             try {
                 if (!ready) {
                     showMessage(root, 'Preparing secure checkout…', 'info');
-                    var session = await requestJson(checkoutUrl, nonce, { config: config });
-                    paymentToken = session.payment_token;
+                    sessionData = sessionData || await requestJson(checkoutUrl, nonce, { config: config });
+                    paymentToken = sessionData.payment_token;
                     if (!window.Bachs || typeof window.Bachs !== 'function') {
                         throw new Error('The secure Bachs checkout library did not load. Please refresh and try again.');
                     }
 
-                    checkout = await window.Bachs().initCheckout({ clientSecret: session.client_secret });
+                    checkout = await window.Bachs().initCheckout({ clientSecret: sessionData.client_secret });
                     checkout.on('succeeded', function () {
                         pollPayment(root, statusUrl, nonce, paymentToken).catch(function () {
                             showMessage(root, 'Payment submitted. Confirmation is pending on the merchant server.', 'pending');
@@ -93,6 +120,7 @@
                     await payment.mount(paymentContainer);
                     ready = true;
                     button.textContent = 'Pay now';
+                    if (cancelButton) { cancelButton.hidden = false; }
                     showMessage(root, 'Choose a payment method, then continue securely.', 'ready');
                     return;
                 }
@@ -104,8 +132,10 @@
                 } else if (result && result.paymentIntent && result.paymentIntent.status === 'succeeded') {
                     await pollPayment(root, statusUrl, nonce, paymentToken);
                 } else if (result && result.status === 'processing') {
+                    if (cancelButton) { cancelButton.hidden = false; }
                     showMessage(root, 'Payment is processing. Waiting for merchant confirmation…', 'pending');
                 } else if (result && result.paymentIntent && result.paymentIntent.status === 'requires_action') {
+                    if (cancelButton) { cancelButton.hidden = false; }
                     showMessage(root, 'Complete the verification step, then press the button again.', 'ready');
                 } else {
                     showMessage(root, 'Follow the instructions in the secure payment panel.', 'ready');
