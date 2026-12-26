@@ -25,3 +25,6 @@ jobs:
 
       - name: Run compatibility capability test
         run: php tests/CompatibilityTest.php
+
+      - name: Run webhook signature tests
+        run: php tests/WebhookVerifierTest.php
