@@ -125,5 +125,19 @@ namespace {
         throw new \RuntimeException('A duplicate Bachs event was not safely deduplicated.');
     }
 
-    echo "Standalone collection.succeeded webhook test passed.\n";
+    $wpdb->payment['status'] = 'pending';
+    $expired_event = array(
+        'id' => 'evt_unit_checkout_expired',
+        'type' => 'checkout.expired',
+        'data' => array('checkout_id' => 'chk_unit_123'),
+    );
+    $expired_body = json_encode($expired_event);
+    $expired_signature = hash_hmac('sha256', $timestamp . '.' . $expired_body, 'whsec_unit_test_secret');
+    $expired_request = new WP_REST_Request($expired_body, array('x-bachs-signature-v2' => 't=' . $timestamp . ',v1=' . $expired_signature));
+    $expired_response = $controller->handle($expired_request);
+    if ($expired_response->get_status() !== 200 || $wpdb->payment['status'] !== 'expired') {
+        throw new \RuntimeException('A valid checkout.expired event did not mark the pending transaction expired.');
+    }
+
+    echo "Standalone webhook reconciliation tests passed.\n";
 }
