@@ -76,6 +76,18 @@ Relevant payment events include `checkout.completed`, `collection.succeeded`, `c
 
 A payment can be recorded only after a verified event or a server-side Bachs retrieval confirms the payment. Match the checkout/payment reference, expected amount, currency, status and Bit Form metadata against the pending local transaction. A browser redirect alone never marks payment successful.
 
+## Cross-version strategy
+
+- Support the widest practical range of Bit Form + Bit Form Pro versions, not just the newest release or the user's currently installed version.
+- Treat Bit Form and Bit Form Pro as a matched pair. Their release notes explicitly require coordinated upgrades for some versions; do not assume arbitrary core/Pro combinations work.
+- Detect capabilities at runtime (required filters, actions, and payment persistence API) rather than relying only on version strings.
+- Keep compatibility adapters isolated by documented API generation. Where Bit Form changes a public namespace or signature, add an adapter and tests while retaining older documented aliases where available.
+- Maintain an automated matrix of Bit Form/Pro pairs and PHP/WordPress combinations. Mark each combination supported only after integration tests pass.
+- For releases lacking the documented custom-payment lifecycle, disable payment processing and explain the missing requirement. Never simulate compatibility by patching private internals.
+- Historical versions that require unsupported PHP/WordPress versions cannot be promised as supported. The aim is maximum safe coverage, not an unconditional claim of every release ever published.
+
+Bit Form release notes show why pair testing matters: Bit Form 3.4.0 raised the PHP minimum to 8.0, and its Pro release requires the matching core release; the changelog also documents a namespace migration while preserving old class aliases. These changes make capability detection and a version matrix preferable to one fixed version check.
+
 ## Compatibility matrix
 
 | Area | Finding | Status |
