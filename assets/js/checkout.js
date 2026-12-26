@@ -59,6 +59,7 @@
         var paymentToken = '';
         var ready = false;
         var busy = false;
+        var awaitingConfirmation = false;
         var returnParams = new URLSearchParams(window.location.search);
         var returnedCheckoutId = returnParams.get('checkout_id');
 
@@ -68,8 +69,11 @@
 
         function handlePolledStatus(result) {
             if (!result) {
+                button.disabled = false;
+                button.textContent = 'Check payment status';
                 return;
             }
+            awaitingConfirmation = false;
             if (result.confirmed) {
                 button.disabled = true;
                 button.textContent = 'Payment confirmed';
@@ -90,8 +94,11 @@
             }
         }
 
-        function watchPayment(token) {
-            pollPayment(root, statusUrl, nonce, token).then(handlePolledStatus).catch(function () {
+        function watchPayment(token, checkoutId) {
+            awaitingConfirmation = true;
+            pollPayment(root, statusUrl, nonce, token, checkoutId).then(handlePolledStatus).catch(function () {
+                button.disabled = false;
+                button.textContent = 'Check payment status';
                 showMessage(root, 'Payment submitted. Confirmation is pending on the merchant server.', 'pending');
             });
         }
@@ -123,9 +130,7 @@
         if (returnParams.get('bfbg_return') === '1' && returnedCheckoutId) {
             button.disabled = true;
             button.textContent = 'Checking payment…';
-            pollPayment(root, statusUrl, nonce, '', returnedCheckoutId).then(handlePolledStatus).catch(function () {
-                showMessage(root, 'Payment return received. Confirmation is pending on the merchant server.', 'pending');
-            });
+            watchPayment('', returnedCheckoutId);
         }
 
         button.addEventListener('click', async function () {
@@ -136,6 +141,10 @@
             button.disabled = true;
 
             try {
+                if (awaitingConfirmation) {
+                    watchPayment(paymentToken, returnedCheckoutId || undefined);
+                    return;
+                }
                 if (!ready) {
                     showMessage(root, 'Preparing secure checkout…', 'info');
                     if (sessionData && sessionData.expires_at && Date.parse(sessionData.expires_at) <= Date.now()) {
