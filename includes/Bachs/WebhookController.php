@@ -91,7 +91,7 @@ final class WebhookController
                 if (!$this->repository->update_status($checkout_id, 'paid_verified', $charge_id)) {
                     return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
                 }
-                $outcome = 'paid_verified';
+                $outcome = 'paid_verified';\n                $payment = $this->repository->find_by_checkout_id($checkout_id);\n                if ($payment && $payment['status'] !== 'bitform_saved') {\n                    $forwarded = $this->bitform_adapter->forward_verified_payment($payment, $data);\n                    if (is_wp_error($forwarded)) {\n                        return new \\WP_REST_Response(array('error' => 'bitform_persistence_failed'), 500);\n                    }\n                    $outcome = 'bitform_saved';\n                } elseif ($payment) {\n                    $outcome = 'bitform_saved';\n                }
             } else {
                 $outcome = 'not_paid';
             }
