@@ -7,6 +7,13 @@ if (!defined('ABSPATH')) {
 }
 
 require_once BFBG_PATH . 'includes/BitForm/Compatibility.php';
+require_once BFBG_PATH . 'includes/Admin/Settings.php';
+require_once BFBG_PATH . 'includes/Payments/Schema.php';
+require_once BFBG_PATH . 'includes/Payments/TransactionRepository.php';
+require_once BFBG_PATH . 'includes/Payments/CheckoutService.php';
+require_once BFBG_PATH . 'includes/Bachs/Client.php';
+require_once BFBG_PATH . 'includes/Bachs/WebhookVerifier.php';
+require_once BFBG_PATH . 'includes/Bachs/WebhookController.php';
 
 final class Plugin
 {
@@ -42,6 +49,8 @@ final class Plugin
                 array('back_link' => true)
             );
         }
+
+        Payments\\Schema::install();
     }
 
     public function boot(): void
@@ -57,6 +66,17 @@ final class Plugin
             false,
             dirname(plugin_basename(BFBG_FILE)) . '/languages'
         );
+
+        $settings = new Admin\\Settings();
+        $settings->register();
+
+        $repository = new Payments\\TransactionRepository();
+        $webhook = new Bachs\\WebhookController(
+            $settings,
+            new Bachs\\WebhookVerifier(),
+            $repository
+        );
+        $webhook->register();
 
         add_action('admin_notices', array($this, 'render_compatibility_notice'));
     }
