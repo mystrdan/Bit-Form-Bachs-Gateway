@@ -69,6 +69,8 @@ final class CustomPaymentAdapter
     {
         $values = $this->to_array($data);
         $metadata = isset($values['metadata']) ? $this->to_array($values['metadata']) : array();
+        $form_id = $metadata['formID'] ?? $metadata['formId'] ?? 0;
+        $entry_id = $metadata['entryID'] ?? $metadata['entryId'] ?? 0;
         $checkout_id = isset($values['checkout_id']) ? sanitize_text_field($values['checkout_id']) : '';
 
         if ($checkout_id === '' || empty($metadata)) {
@@ -80,13 +82,16 @@ final class CustomPaymentAdapter
             return false;
         }
 
-        return isset($metadata['formID'], $metadata['entryID'], $metadata['fieldKey'])
+        $form_id = $metadata['formID'] ?? $metadata['formId'] ?? null;
+        $entry_id = $metadata['entryID'] ?? $metadata['entryId'] ?? null;
+
+        return $form_id !== null && $entry_id !== null && isset($metadata['fieldKey'])
             && ($values['paymentType'] ?? '') === 'Bachs'
             && ($values['payment_status'] ?? '') === 'paid'
             && (string) ($values['amount'] ?? '') === (string) $payment['expected_amount']
             && strtoupper((string) ($values['currency'] ?? '')) === (string) $payment['currency']
-            && hash_equals((string) $payment['form_id'], (string) $metadata['formID'])
-            && hash_equals((string) $payment['entry_id'], (string) $metadata['entryID'])
+            && hash_equals((string) $payment['form_id'], (string) $form_id)
+            && hash_equals((string) $payment['entry_id'], (string) $entry_id)
             && hash_equals((string) $payment['field_key'], (string) $metadata['fieldKey'])
             && hash_equals((string) $payment['reference'], (string) ($values['reference'] ?? ''));
     }
@@ -114,8 +119,8 @@ final class CustomPaymentAdapter
 
             $payment_api = new $class_name();
             $payment_api->savePaymentInfo(
-                (int) $metadata['formID'],
-                (int) $metadata['entryID'],
+                (int) $form_id,
+                (int) $entry_id,
                 (string) $metadata['fieldKey'],
                 $payment_type,
                 $transaction_id,
