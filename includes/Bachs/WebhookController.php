@@ -68,7 +68,7 @@ final class WebhookController
 
         $outcome = 'ignored';
 
-        if ($event_type === 'checkout.completed') {
+        if (in_array($event_type, array('checkout.completed', 'collection.succeeded'), true)) {
             if ($checkout_id === '') {
                 return new \WP_REST_Response(array('error' => 'missing_checkout_id'), 400);
             }
@@ -95,7 +95,8 @@ final class WebhookController
             ) {
                 $this->repository->update_status($checkout_id, 'review');
                 $outcome = 'mismatch';
-            } elseif (($data['payment_status'] ?? '') === 'paid') {
+            } elseif (($event_type === 'checkout.completed' && ($data['payment_status'] ?? '') === 'paid')
+                || ($event_type === 'collection.succeeded' && strtoupper((string) ($data['status'] ?? '')) === 'SUCCEEDED')) {
                 if ($payment['status'] === 'review' || $payment['status'] === 'bitform_processing') {
                     return new \WP_REST_Response(array('error' => 'manual_review_required'), 500);
                 }
@@ -103,7 +104,7 @@ final class WebhookController
                 if ($payment['status'] === 'bitform_saved') {
                     $outcome = 'bitform_saved';
                 } else {
-                    $charge_id = isset($data['charge']['id']) ? sanitize_text_field($data['charge']['id']) : '';
+                    $charge_id = isset($data['charge']['id']) ? sanitize_text_field($data['charge']['id']) : (isset($data['charge_id']) ? sanitize_text_field($data['charge_id']) : '');
                     if ($payment['status'] === 'pending' && !$this->repository->update_status($checkout_id, 'paid_verified', $charge_id)) {
                         return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
                     }
