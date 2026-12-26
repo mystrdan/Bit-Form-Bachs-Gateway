@@ -69,8 +69,6 @@ final class CustomPaymentAdapter
     {
         $values = $this->to_array($data);
         $metadata = isset($values['metadata']) ? $this->to_array($values['metadata']) : array();
-        $form_id = $metadata['formID'] ?? $metadata['formId'] ?? 0;
-        $entry_id = $metadata['entryID'] ?? $metadata['entryId'] ?? 0;
         $checkout_id = isset($values['checkout_id']) ? sanitize_text_field($values['checkout_id']) : '';
 
         if ($checkout_id === '' || empty($metadata)) {
@@ -100,6 +98,8 @@ final class CustomPaymentAdapter
     {
         $values = $this->to_array($data);
         $metadata = isset($values['metadata']) ? $this->to_array($values['metadata']) : array();
+        $form_id = $metadata['formID'] ?? $metadata['formId'] ?? 0;
+        $entry_id = $metadata['entryID'] ?? $metadata['entryId'] ?? 0;
         $checkout_id = isset($values['checkout_id']) ? sanitize_text_field($values['checkout_id']) : '';
 
         if (!$this->verify($values) || !$this->repository->claim_for_bitform($checkout_id)) {
