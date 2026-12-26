@@ -105,7 +105,8 @@ final class WebhookController
                     $outcome = 'bitform_saved';
                 } else {
                     $charge_id = isset($data['charge']['id']) ? sanitize_text_field($data['charge']['id']) : (isset($data['charge_id']) ? sanitize_text_field($data['charge_id']) : '');
-                    if ($payment['status'] === 'pending' && !$this->repository->update_status($checkout_id, 'paid_verified', $charge_id)) {
+                    if (in_array($payment['status'], array('pending', 'underpaid', 'failed'), true)
+                        && !$this->repository->update_status($checkout_id, 'paid_verified', $charge_id)) {
                         return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
                     }
 
