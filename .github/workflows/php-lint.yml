@@ -29,6 +29,9 @@ jobs:
       - name: Run webhook signature tests
         run: php tests/WebhookVerifierTest.php
 
+      - name: Run standalone webhook reconciliation test
+        run: php tests/StandaloneWebhookTest.php
+
       - name: Run standalone checkout service test
         run: php tests/CheckoutServiceTest.php
 
