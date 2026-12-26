@@ -144,7 +144,7 @@ namespace {
     $recovery_request = new WP_REST_Request($recovery_body, array('x-bachs-signature-v2' => 't=' . $timestamp . ',v1=' . $recovery_signature));
     $recovery_response = $controller->handle($recovery_request);
     if ($recovery_response->get_status() !== 200 || $wpdb->payment['status'] !== 'paid_verified') {
-        throw new \\RuntimeException('A later exact successful payment did not recover the transaction from underpaid.');
+        throw new \RuntimeException('A later exact successful payment did not recover the transaction from underpaid.');
     }
 
     $wpdb->payment['status'] = 'pending';
