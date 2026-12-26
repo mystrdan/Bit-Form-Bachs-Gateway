@@ -16,6 +16,8 @@ namespace {
     function wp_unique_id($prefix = '') { static $id = 0; return $prefix . ++$id; }
     function esc_attr($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
     function esc_html($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
+    function esc_html__($value) { return esc_html($value); }
+    function esc_url($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
     function rest_url($path) { return 'https://merchant.example/wp-json/' . $path; }
     function wp_create_nonce($action) { return 'test-nonce'; }
     function wp_salt($scheme = 'auth') { return 'test-salt-for-unit-test-only'; }
