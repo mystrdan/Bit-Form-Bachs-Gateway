@@ -14,13 +14,17 @@ An independently installable WordPress plugin for Bachs payments, with optional 
 - Bachs provides separate sandbox credentials and API base URL. Sandbox charges are simulated. Its checkout API supports server-created checkout sessions and signed webhook confirmation.
 - Bachs webhook V2 signatures use `X-Bachs-Signature-V2`, with HMAC-SHA256 over `<timestamp>.<raw request body>`; the timestamp should be checked for freshness and event IDs deduplicated.
 
-## Optional Bit Form compatibility\n\nBit Form and Bit Form Pro are optional integrations, not plugin dependencies. The plugin must install, activate, configure Bachs, create and reconcile its own standalone checkouts, and retain its own transaction records when neither Bit Form product is installed. When Bit Form Pro and its documented custom-payment API are detected, the plugin may additionally hand a verified payment into a Bit Form Pro entry. Bit Form Free without that Pro API must not disable standalone checkout. Missing Pro capability must never be reported as a failure of the core Bachs payment engine.\n\n## Compatibility policy
+## Optional Bit Form compatibility
+
+Bit Form and Bit Form Pro are optional integrations, not plugin dependencies. The plugin must install, activate, configure Bachs, create and reconcile its own standalone checkouts, and retain its own transaction records when neither Bit Form product is installed. When Bit Form Pro and its documented custom-payment API are detected, the plugin may additionally hand a verified payment into a Bit Form Pro entry. Bit Form Free without that Pro API must not disable standalone checkout. Missing Pro capability must never be reported as a failure of the core Bachs payment engine.
+
+## Compatibility policy
 
 The target is broad backward compatibility across Bit Form and Bit Form Pro releases wherever the required payment hooks and public APIs exist. Do not hard-code one installed version as the only supported target. Maintain a tested compatibility matrix covering supported Bit Form/Pro pairs and PHP/WordPress combinations, use version/capability adapters for documented API changes, and fail closed with a clear admin notice when a required capability is absent. Do not promise literally every historical release: unsupported PHP/WordPress environments and releases without the required payment lifecycle cannot be made compatible safely. Add each newly tested release to the matrix before claiming support.
 
 ## Integration decision
 
-The first safe implementation target is a **Bit Form Pro custom-payment adapter** packaged as a standalone WordPress plugin. It will use only the documented Bit Form verification and success hooks. This is a supported documented integration path, but it is **not equivalent to a native gateway tile/account connector**.
+The first safe implementation target is a **standalone Bachs checkout** packaged as an independently installable WordPress plugin, with the Bit Form Pro custom-payment adapter as an optional integration. It will use only the documented Bit Form verification and success hooks. This is a supported documented integration path, but it is **not equivalent to a native gateway tile/account connector**.
 
 A true native gateway listing remains a compatibility blocker until Bit Apps supplies or confirms a supported gateway registration contract (or we can verify one in the licensed plugin source with permission). We will keep the adapter boundary modular so a native adapter can be added later without rewriting the Bachs client.
 
@@ -42,15 +46,16 @@ A true native gateway listing remains a compatibility blocker until Bit Apps sup
 2. **Plugin foundation** — activation checks, settings, environment separation, diagnostics and uninstall-safe behavior.
 3. **Bachs sandbox client** — server-side checkout creation with strict input validation and idempotency.
 4. **Webhook verification** — raw-body signature verification, timestamp tolerance, event deduplication and payment reconciliation.
-5. **Standalone checkout** — own shortcode/block, secure server-side session creation, standalone transaction context and webhook reconciliation without Bit Form.\n6. **Optional Bit Form Pro adapter** — documented verification filter and payment-success action; save payment only after verified server-side confirmation.
-6. **Automated tests** — signature, replay, duplicate event, wrong amount/currency/reference, missing metadata, API failure and compatibility tests.
-7. **Local WordPress QA** — install and test against the user's licensed Bit Form Pro installation and a Bachs sandbox account.
-8. **Native gateway feasibility** — revisit only with a supported Bit Form extension contract.
+5. **Standalone checkout** — own shortcode/block, secure server-side session creation, standalone transaction context and webhook reconciliation without Bit Form.
+6. **Optional Bit Form Pro adapter** — documented verification filter and payment-success action; save payment only after verified server-side confirmation.
+7. **Automated tests** — signature, replay, duplicate event, wrong amount/currency/reference, missing metadata, API failure and compatibility tests.
+8. **Local WordPress QA** — install and test against the user's licensed Bit Form Pro installation and a Bachs sandbox account.
+9. **Native gateway feasibility** — revisit only with a supported Bit Form extension contract.
 
 ## Requirements (provisional)
 
 - WordPress and PHP minimums will be set after the supported Bit Form Pro compatibility range is verified.
-- Bit Form Pro is required for payment fields and its documented custom-payment webhook.
+- Bit Form and Bit Form Pro are optional. Bit Form Pro is needed only for its optional payment-entry handoff.
 - A Bachs sandbox account and appropriately scoped sandbox API key are required for end-to-end payment tests.
 
 ## Current implementation
@@ -61,7 +66,7 @@ A true native gateway listing remains a compatibility blocker until Bit Apps sup
 - Checkout session creation uses Bachs embedded mode and server-side pricing, metadata and idempotency headers.
 - Bachs webhook events are verified against the raw request body, checked for freshness, matched to checkout amount/currency/reference and Bit Form metadata, then deduplicated.
 - A verified paid event is forwarded internally to Bit Form's documented custom-payment route. The adapter verifies the local paid state and calls the documented `savePaymentInfo()` API.
-- The checkout service is not yet connected to a Bit Form frontend/payment-field lifecycle. Do not use this build to collect real or test customer payments until that bridge is completed and tested.
+- The standalone checkout UI and secure public session-creation route are not yet complete. The optional Bit Form frontend/payment-field lifecycle bridge is also outstanding. Do not use this build to collect real or test customer payments until that bridge is completed and tested.
 
 ## Documentation
 
