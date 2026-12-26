@@ -42,6 +42,7 @@ final class Controller
         $amount = trim((string) $attributes['amount']);
         $currency = strtoupper(sanitize_text_field($attributes['currency']));
         if (!preg_match('/^[0-9]{1,12}(\.[0-9]{1,2})?$/', $amount)
+            || trim(str_replace('.', '', $amount), '0') === ''
             || !preg_match('/^[A-Z]{3}$/', $currency)) {
             return '<p class="bfbg-error">' . esc_html__('Checkout configuration is invalid. Please contact the site administrator.', 'bit-form-bachs-gateway') . '</p>';
         }
