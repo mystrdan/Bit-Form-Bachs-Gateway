@@ -23,5 +23,5 @@ require_once BFBG_PATH . 'includes/Plugin.php';
 register_activation_hook(__FILE__, array('BFBG\\Plugin', 'activate'));
 
 add_action('plugins_loaded', static function (): void {
-    BFBG\\Plugin::instance()->boot();
+    BFBG\Plugin::instance()->boot();
 });
