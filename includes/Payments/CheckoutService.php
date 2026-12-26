@@ -25,7 +25,7 @@ final class CheckoutService
         $entry_id = isset($input['entry_id']) ? absint($input['entry_id']) : 0;
         $field_key = isset($input['field_key']) ? sanitize_text_field($input['field_key']) : '';
 
-        if (!preg_match('/^[0-9]{1,12}(\\.[0-9]{1,8})?$/', $amount) || (float) $amount <= 0) {
+        if (!preg_match('/^[0-9]{1,12}(\\.[0-9]{1,2})?$/', $amount) || (float) $amount <= 0) {
             return new \\WP_Error('bfbg_invalid_amount', __('The payment amount is invalid.', 'bit-form-bachs-gateway'));
         }
 
@@ -37,7 +37,7 @@ final class CheckoutService
             return new \\WP_Error('bfbg_invalid_bitform_context', __('A valid Bit Form form, entry and payment field are required.', 'bit-form-bachs-gateway'));
         }
 
-        $amount = number_format((float) $amount, 2, '.', '');
+        $amount_parts = explode('.', $amount, 2);\n        $whole = ltrim($amount_parts[0], '0');\n        $whole = $whole === '' ? '0' : $whole;\n        $fraction = isset($amount_parts[1]) ? str_pad($amount_parts[1], 2, '0') : '00';\n        $amount = $whole . '.' . $fraction;
         $uuid = wp_generate_uuid4();
         $reference = 'bfbg-' . str_replace('-', '', $uuid);
         $success_url = add_query_arg('bfbg_return', '1', home_url('/'));
