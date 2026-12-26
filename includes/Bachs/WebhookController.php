@@ -1,0 +1,122 @@
+<?php
+
+namespace BFBG\Bachs;
+
+use BFBG\Payments\TransactionRepository;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+final class WebhookController
+{
+    private $settings;
+    private $verifier;
+    private $repository;
+
+    public function __construct($settings, WebhookVerifier $verifier, TransactionRepository $repository)
+    {
+        $this->settings = $settings;
+        $this->verifier = $verifier;
+        $this->repository = $repository;
+    }
+
+    public function register(): void
+    {
+        add_action('rest_api_init', array($this, 'register_route'));
+    }
+
+    public function register_route(): void
+    {
+        register_rest_route(
+            'bfbg/v1',
+            '/webhook',
+            array(
+                'methods' => 'POST',
+                'callback' => array($this, 'handle'),
+                'permission_callback' => '__return_true',
+            )
+        );
+    }
+
+    public function handle(\WP_REST_Request $request)
+    {
+        $raw_body = $request->get_body();
+        $signature = (string) $request->get_header('x-bachs-signature-v2');
+        $secret = $this->settings->get_webhook_secret();
+
+        if (!$this->verifier->verify($signature, $raw_body, $secret)) {
+            return new \WP_REST_Response(array('error' => 'invalid_signature'), 400);
+        }
+
+        $event = json_decode($raw_body, true);
+        if (!is_array($event) || empty($event['id']) || empty($event['type']) || !is_array($event['data'] ?? null)) {
+            return new \WP_REST_Response(array('error' => 'invalid_event'), 400);
+        }
+
+        $event_id = sanitize_text_field($event['id']);
+        $event_type = sanitize_text_field($event['type']);
+        $data = $event['data'];
+        $checkout_id = isset($data['checkout_id']) ? sanitize_text_field($data['checkout_id']) : '';
+
+        if ($this->repository->has_event($event_id)) {
+            return new \WP_REST_Response(array('received' => true, 'duplicate' => true), 200);
+        }
+
+        $outcome = 'ignored';
+
+        if ($event_type === 'checkout.completed') {
+            if ($checkout_id === '') {
+                return new \WP_REST_Response(array('error' => 'missing_checkout_id'), 400);
+            }
+
+            $payment = $this->repository->find_by_checkout_id($checkout_id);
+            if (!$payment) {
+                return new \WP_REST_Response(array('error' => 'unknown_checkout'), 404);
+            }
+
+            $amount = isset($data['amount']) ? (string) $data['amount'] : '';
+            $currency = isset($data['currency']) ? strtoupper((string) $data['currency']) : '';
+            $reference = isset($data['reference']) ? (string) $data['reference'] : '';
+
+            if (
+                $amount !== (string) $payment['expected_amount']
+                || $currency !== (string) $payment['currency']
+                || !hash_equals((string) $payment['reference'], $reference)
+            ) {
+                $this->repository->update_status($checkout_id, 'review');
+                $outcome = 'mismatch';
+            } elseif (($data['payment_status'] ?? '') === 'paid') {
+                $charge_id = isset($data['charge']['id']) ? sanitize_text_field($data['charge']['id']) : '';
+                if (!$this->repository->update_status($checkout_id, 'paid_verified', $charge_id)) {
+                    return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
+                }
+                $outcome = 'paid_verified';
+            } else {
+                $outcome = 'not_paid';
+            }
+        } elseif ($event_type === 'collection.underpaid') {
+            if ($checkout_id !== '') {
+                $payment = $this->repository->find_by_checkout_id($checkout_id);
+                if ($payment && !$this->repository->update_status($checkout_id, 'underpaid')) {
+                    return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
+                }
+                $outcome = $payment ? 'underpaid' : 'unknown_checkout';
+            }
+        } elseif ($event_type === 'collection.failed') {
+            if ($checkout_id !== '') {
+                $payment = $this->repository->find_by_checkout_id($checkout_id);
+                if ($payment && !$this->repository->update_status($checkout_id, 'failed')) {
+                    return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
+                }
+                $outcome = $payment ? 'failed' : 'unknown_checkout';
+            }
+        }
+
+        if (!$this->repository->record_event($event_id, $event_type, $checkout_id, $outcome)) {
+            return new \WP_REST_Response(array('error' => 'event_persistence_failed'), 500);
+        }
+
+        return new \WP_REST_Response(array('received' => true), 200);
+    }
+}
