@@ -54,9 +54,10 @@ final class CheckoutService
         if (!empty($input['success_url'])) {
             $candidate_url = esc_url_raw((string) $input['success_url']);
             $candidate_host = wp_parse_url($candidate_url, PHP_URL_HOST);
+            $candidate_scheme = strtolower((string) wp_parse_url($candidate_url, PHP_URL_SCHEME));
             $site_host = wp_parse_url(home_url('/'), PHP_URL_HOST);
 
-            if (!$candidate_host || !$site_host || !hash_equals(strtolower($site_host), strtolower($candidate_host))) {
+            if ($candidate_scheme !== 'https' || !$candidate_host || !$site_host || !hash_equals(strtolower($site_host), strtolower($candidate_host))) {
                 return new \WP_Error('bfbg_invalid_return_url', __('The checkout return URL must belong to this WordPress site.', 'bit-form-bachs-gateway'));
             }
 
