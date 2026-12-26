@@ -165,7 +165,7 @@ namespace {
     $mismatch_request = new WP_REST_Request($mismatch_body, array('x-bachs-signature-v2' => 't=' . $timestamp . ',v1=' . $mismatch_signature));
     $mismatch_response = $controller->handle($mismatch_request);
     if ($mismatch_response->get_status() !== 200 || $wpdb->payment['status'] !== 'paid_verified') {
-        throw new \\RuntimeException('A mismatched late event downgraded an already verified payment.');
+        throw new \RuntimeException('A mismatched late event downgraded an already verified payment.');
     }
 
     $wpdb->payment['status'] = 'pending';
