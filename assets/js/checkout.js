@@ -90,6 +90,8 @@
         }
 
         if (returnParams.get('bfbg_return') === '1' && returnedCheckoutId) {
+            button.disabled = true;
+            button.textContent = 'Checking payment…';
             pollPayment(root, statusUrl, nonce, '', returnedCheckoutId).catch(function () {
                 showMessage(root, 'Payment return received. Confirmation is pending on the merchant server.', 'pending');
             });
