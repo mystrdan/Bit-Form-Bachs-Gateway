@@ -84,11 +84,11 @@ final class TransactionRepository
         return $inserted === 1;
     }
 
-    public function update_status(string $checkout_id, string $status, string $transaction_id = ''): bool
+    public function claim_for_bitform(string $checkout_id): bool\n    {\n        global $wpdb;\n\n        $updated = $wpdb->update(\n            $this->payments_table,\n            array('status' => 'bitform_processing', 'updated_at' => current_time('mysql', true)),\n            array('checkout_id' => $checkout_id, 'status' => 'paid_verified'),\n            array('%s', '%s'),\n            array('%s', '%s')\n        );\n\n        return $updated === 1;\n    }\n\n    public function update_status(string $checkout_id, string $status, string $transaction_id = ''): bool
     {
         global $wpdb;
 
-        $allowed = array('pending', 'paid_verified', 'failed', 'underpaid', 'expired', 'review');
+        $allowed = array('pending', 'paid_verified', 'bitform_processing', 'bitform_saved', 'failed', 'underpaid', 'expired', 'review');
         if (!in_array($status, $allowed, true)) {
             return false;
         }
