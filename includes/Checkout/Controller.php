@@ -47,6 +47,12 @@ final class Controller
             return '<p class="bfbg-error">' . esc_html__('Checkout configuration is invalid. Please contact the site administrator.', 'bit-form-bachs-gateway') . '</p>';
         }
 
+        $amount_parts = explode('.', $amount, 2);
+        $whole_amount = ltrim($amount_parts[0], '0');
+        $whole_amount = $whole_amount === '' ? '0' : $whole_amount;
+        $fraction_amount = isset($amount_parts[1]) ? str_pad($amount_parts[1], 2, '0') : '00';
+        $amount = $whole_amount . '.' . $fraction_amount;
+
         $page_url = get_permalink();
         if (!is_string($page_url) || $page_url === '') {
             $page_url = home_url('/');
