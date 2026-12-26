@@ -73,7 +73,14 @@ final class Plugin
         $settings = new Admin\Settings();
         $settings->register();
 
+        add_action('wp_enqueue_scripts', static function (): void {
+            wp_register_script('bfbg-bachs-elements', 'https://sandbox-checkout.bachs.io/v1/bachs.js', array(), null, true);
+            wp_register_script('bfbg-checkout', BFBG_URL . 'assets/js/checkout.js', array('bfbg-bachs-elements'), BFBG_VERSION, true);
+            wp_register_style('bfbg-checkout', BFBG_URL . 'assets/css/checkout.css', array(), BFBG_VERSION);
+        });
+
         $repository = new Payments\TransactionRepository();
+        (new Checkout\Controller($settings, $repository))->register();
         $compatibility = new BitForm\Compatibility();
         $bitform_adapter = null;
 
@@ -93,7 +100,6 @@ final class Plugin
         );
         $webhook->register();
 
-        add_action('admin_notices', array($this, 'render_compatibility_notice'));
     }
 
     public function render_compatibility_notice(): void
