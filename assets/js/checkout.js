@@ -33,19 +33,21 @@
             var result = await requestJson(statusUrl, nonce, lookup);
             if (result.confirmed) {
                 showMessage(root, 'Payment confirmed. Thank you.', 'success');
-                return;
+                return result;
             }
             if (['failed', 'underpaid', 'review', 'expired'].indexOf(result.status) !== -1) {
                 showMessage(root, 'Payment status: ' + result.status + '. Please contact the site administrator before trying again.', 'warning');
-                return;
+                return result;
             }
             await new Promise(function (resolve) { window.setTimeout(resolve, 3000); });
         }
         showMessage(root, 'Your payment is still being checked. You may safely leave this page; confirmation will be handled by the merchant server.', 'pending');
+        return null;
     }
 
     function initialize(root) {
         var button = root.querySelector('.bfbg-start');
+        var startLabel = button ? button.textContent : 'Continue to payment';
         var cancelButton = root.querySelector('.bfbg-cancel');
         var paymentContainer = root.querySelector('.bfbg-payment-element');
         var config = root.getAttribute('data-config');
@@ -92,7 +94,19 @@
         if (returnParams.get('bfbg_return') === '1' && returnedCheckoutId) {
             button.disabled = true;
             button.textContent = 'Checking payment…';
-            pollPayment(root, statusUrl, nonce, '', returnedCheckoutId).catch(function () {
+            pollPayment(root, statusUrl, nonce, '', returnedCheckoutId).then(function (result) {
+                if (result && result.confirmed) {
+                    button.disabled = true;
+                    button.textContent = 'Payment confirmed';
+                } else if (result && ['failed', 'expired'].indexOf(result.status) !== -1) {
+                    sessionData = null;
+                    checkout = null;
+                    ready = false;
+                    button.disabled = false;
+                    button.textContent = 'Try again';
+                    showMessage(root, 'This attempt ended without payment. You can start a new secure checkout.', 'warning');
+                }
+            }).catch(function () {
                 showMessage(root, 'Payment return received. Confirmation is pending on the merchant server.', 'pending');
             });
         }
@@ -107,6 +121,10 @@
             try {
                 if (!ready) {
                     showMessage(root, 'Preparing secure checkout…', 'info');
+                    if (sessionData && sessionData.expires_at && Date.parse(sessionData.expires_at) <= Date.now()) {
+                        sessionData = null;
+                        checkout = null;
+                    }
                     sessionData = sessionData || await requestJson(checkoutUrl, nonce, { config: config });
                     paymentToken = sessionData.payment_token;
                     if (!window.Bachs || typeof window.Bachs !== 'function') {
