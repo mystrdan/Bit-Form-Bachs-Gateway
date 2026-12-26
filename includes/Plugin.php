@@ -104,23 +104,4 @@ final class Plugin
 
     }
 
-    public function render_compatibility_notice(): void
-    {
-        if (!is_admin() || !current_user_can('activate_plugins')) {
-            return;
-        }
-
-        $compatibility = new BitForm\Compatibility();
-
-        if ($compatibility->is_custom_payment_api_available()) {
-            return;
-        }
-
-        echo '<div class="notice notice-warning"><p>';
-        echo esc_html__(
-            'The optional Bit Form Pro integration is not active. The core Bachs gateway is designed to operate independently; Bit Form Pro is only needed for its documented custom-payment handoff. Standalone checkout is still under development in this build.',
-            'bit-form-bachs-gateway'
-        );
-        echo '</p></div>';
-    }
 }
