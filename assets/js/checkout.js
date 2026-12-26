@@ -66,6 +66,31 @@
             return;
         }
 
+        function handlePolledStatus(result) {
+            if (!result) {
+                return;
+            }
+            if (result.confirmed) {
+                button.disabled = true;
+                button.textContent = 'Payment confirmed';
+                return;
+            }
+            if (['failed', 'expired'].indexOf(result.status) !== -1) {
+                sessionData = null;
+                checkout = null;
+                ready = false;
+                button.disabled = false;
+                button.textContent = 'Try again';
+                if (cancelButton) { cancelButton.hidden = true; }
+                showMessage(root, 'This attempt ended without payment. You can start a new secure checkout.', 'warning');
+            }
+        }
+
+        function watchPayment(token) {
+            pollPayment(root, statusUrl, nonce, token).then(handlePolledStatus).catch(function () {
+                showMessage(root, 'Payment submitted. Confirmation is pending on the merchant server.', 'pending');
+            });
+        }
 
         if (cancelButton) {
             cancelButton.addEventListener('click', async function () {
@@ -94,19 +119,7 @@
         if (returnParams.get('bfbg_return') === '1' && returnedCheckoutId) {
             button.disabled = true;
             button.textContent = 'Checking payment…';
-            pollPayment(root, statusUrl, nonce, '', returnedCheckoutId).then(function (result) {
-                if (result && result.confirmed) {
-                    button.disabled = true;
-                    button.textContent = 'Payment confirmed';
-                } else if (result && ['failed', 'expired'].indexOf(result.status) !== -1) {
-                    sessionData = null;
-                    checkout = null;
-                    ready = false;
-                    button.disabled = false;
-                    button.textContent = 'Try again';
-                    showMessage(root, 'This attempt ended without payment. You can start a new secure checkout.', 'warning');
-                }
-            }).catch(function () {
+            pollPayment(root, statusUrl, nonce, '', returnedCheckoutId).then(handlePolledStatus).catch(function () {
                 showMessage(root, 'Payment return received. Confirmation is pending on the merchant server.', 'pending');
             });
         }
@@ -133,9 +146,7 @@
 
                     checkout = await window.Bachs().initCheckout({ clientSecret: sessionData.client_secret });
                     checkout.on('succeeded', function () {
-                        pollPayment(root, statusUrl, nonce, paymentToken).catch(function () {
-                            showMessage(root, 'Payment submitted. Confirmation is pending on the merchant server.', 'pending');
-                        });
+                        watchPayment(paymentToken);
                     });
                     checkout.on('failed', function (state) {
                         var message = state && state.error && state.error.message ? state.error.message : 'The payment failed. You can try again.';
@@ -159,7 +170,7 @@
                 if (result && result.error) {
                     showMessage(root, result.error.message || 'The payment could not be confirmed.', 'error');
                 } else if (result && result.paymentIntent && result.paymentIntent.status === 'succeeded') {
-                    await pollPayment(root, statusUrl, nonce, paymentToken);
+                    watchPayment(paymentToken);
                 } else if (result && result.status === 'processing') {
                     if (cancelButton) { cancelButton.hidden = false; }
                     showMessage(root, 'Payment is processing. Waiting for merchant confirmation…', 'pending');
