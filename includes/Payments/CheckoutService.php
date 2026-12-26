@@ -87,6 +87,7 @@ final class CheckoutService
 
         return array(
             'checkout_id' => $session['checkout_id'],
+            'payment_token' => $uuid,
             'client_secret' => $session['client_secret'],
             'expires_at' => $session['expires_at'],
         );
