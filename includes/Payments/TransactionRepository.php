@@ -45,6 +45,18 @@ final class TransactionRepository
         return $inserted === 1;
     }
 
+    public function find_by_payment_uuid(string $payment_uuid): ?array
+    {
+        global $wpdb;
+
+        $row = $wpdb->get_row(
+            $wpdb->prepare("SELECT * FROM {$this->payments_table} WHERE payment_uuid = %s LIMIT 1", $payment_uuid),
+            ARRAY_A
+        );
+
+        return is_array($row) ? $row : null;
+    }
+
     public function find_by_checkout_id(string $checkout_id): ?array
     {
         global $wpdb;
