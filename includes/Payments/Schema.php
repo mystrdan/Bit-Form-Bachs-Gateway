@@ -23,7 +23,7 @@ final class Schema
             payment_uuid char(36) NOT NULL,
             checkout_id varchar(80) NOT NULL,
             reference varchar(100) NOT NULL,
-            integration varchar(20) NOT NULL DEFAULT 'standalone',
+            integration varchar(20) NOT NULL DEFAULT 'bitform',
             form_id bigint(20) unsigned NULL,
             entry_id bigint(20) unsigned NULL,
             field_key varchar(191) NULL,
