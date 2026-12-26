@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) {
 
 require_once BFBG_PATH . 'includes/BitForm/Compatibility.php';
 require_once BFBG_PATH . 'includes/BitForm/CustomPaymentAdapter.php';
+require_once BFBG_PATH . 'includes/FluentForms/Compatibility.php';
 require_once BFBG_PATH . 'includes/Admin/Settings.php';
 require_once BFBG_PATH . 'includes/Payments/Schema.php';
 require_once BFBG_PATH . 'includes/Payments/TransactionRepository.php';
