@@ -50,7 +50,18 @@ final class CheckoutService
 
         $uuid = wp_generate_uuid4();
         $reference = 'bfbg-' . str_replace('-', '', $uuid);
-        $success_url = add_query_arg('bfbg_return', '1', home_url('/'));
+        $success_url = home_url('/');
+        if (!empty($input['success_url'])) {
+            $candidate_url = esc_url_raw((string) $input['success_url']);
+            $candidate_host = wp_parse_url($candidate_url, PHP_URL_HOST);
+            $site_host = wp_parse_url(home_url('/'), PHP_URL_HOST);
+
+            if (!$candidate_host || !$site_host || !hash_equals(strtolower($site_host), strtolower($candidate_host))) {
+                return new \WP_Error('bfbg_invalid_return_url', __('The checkout return URL must belong to this WordPress site.', 'bit-form-bachs-gateway'));
+            }
+
+            $success_url = $candidate_url;
+        }
 
         $session = $this->client->create_embedded_checkout(array(
             'amount' => $amount,
