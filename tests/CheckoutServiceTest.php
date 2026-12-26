@@ -21,6 +21,8 @@ namespace {
     function add_query_arg($key, $value, $url) { return $url . '?' . rawurlencode($key) . '=' . rawurlencode($value); }
     function home_url($path = '/') { return 'https://merchant.example' . $path; }
     function current_time() { return '2026-12-26 00:00:00'; }
+    function esc_url_raw($value) { return filter_var((string) $value, FILTER_SANITIZE_URL); }
+    function wp_parse_url($url, $component = -1) { return parse_url($url, $component); }
 
     class FakeWpdb
     {
@@ -67,6 +69,24 @@ namespace {
 
     if ($client->args['metadata'] !== array() || $result['checkout_id'] !== 'chk_test_123') {
         throw new RuntimeException('Standalone checkout metadata or response is incorrect.');
+    }
+
+    $same_site = $service->create(array(
+        'amount' => '12.50',
+        'currency' => 'USD',
+        'success_url' => 'https://merchant.example/checkout/?bfbg_return=1',
+    ));
+    if (is_wp_error($same_site) || $client->args['success_url'] !== 'https://merchant.example/checkout/?bfbg_return=1') {
+        throw new RuntimeException('A same-site checkout return URL was not preserved.');
+    }
+
+    $foreign_site = $service->create(array(
+        'amount' => '12.50',
+        'currency' => 'USD',
+        'success_url' => 'https://attacker.example/return',
+    ));
+    if (!is_wp_error($foreign_site) || $foreign_site->get_error_code() !== 'bfbg_invalid_return_url') {
+        throw new RuntimeException('A cross-site checkout return URL was not rejected.');
     }
 
     $invalid = $service->create(array('amount' => '12.50', 'currency' => 'USD', 'integration' => 'unknown'));
