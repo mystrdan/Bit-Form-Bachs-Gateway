@@ -20,9 +20,10 @@ Current foundation:
 * Payment transaction and webhook event tables.
 * Server-side embedded checkout session client and orchestration service.
 * Bachs V2 webhook signature verification and event deduplication.
-* A guarded adapter for Bit Form Pro's documented custom-payment webhook lifecycle.\n* Fluent Forms Pro payment API capability detection; its payment processor is not yet implemented.
+* A guarded adapter for Bit Form Pro's documented custom-payment webhook lifecycle.  
+* Fluent Forms Pro payment API capability detection; its payment processor is not yet implemented.
 
-The standalone shortcode and embedded checkout UI are implemented, but full WordPress/Bachs sandbox end-to-end QA remains outstanding. The Bit Form frontend/payment-field bridge and Fluent Forms Pro processor are also outstanding. The native Bit Form gateway selector integration is not confirmed by Bit Apps' public extension documentation.
+The standalone shortcode and embedded checkout UI are implemented, including same-site HTTPS return validation and server-authoritative status polling, but full WordPress/Bachs sandbox end-to-end QA remains outstanding. The Bit Form frontend/payment-field bridge and Fluent Forms Pro processor are also outstanding. The native Bit Form gateway selector integration is not confirmed by Bit Apps' public extension documentation.
 
 == Installation ==
 
