@@ -119,7 +119,7 @@ final class Settings
         check_admin_referer('bfbg_test_connection', 'bfbg_test_nonce');
 
         $settings = $this->get();
-        $result = (new \\BFBG\\Bachs\\Client($this))->get_checkout_settings();
+        $result = (new \BFBG\Bachs\Client($this))->get_checkout_settings();
         if (is_wp_error($result)) {
             $settings['connection_test'] = array(
                 'tested_at' => current_time('mysql'),
