@@ -66,7 +66,7 @@ final class Settings
             <h1><?php echo esc_html__('Bit Form – Bachs Gateway', 'bit-form-bachs-gateway'); ?></h1>
             <p><?php echo esc_html__('Development is sandbox-only. Live credentials and live transactions are not supported.', 'bit-form-bachs-gateway'); ?></p>
             <p><strong><?php echo esc_html__('Bachs webhook endpoint:', 'bit-form-bachs-gateway'); ?></strong> <code><?php echo esc_html(rest_url('bfbg/v1/webhook')); ?></code></p>
-            <p class="description"><?php echo esc_html__('Bachs requires a publicly reachable success URL. Local WordPress testing may require an HTTPS tunnel; localhost return URLs are not accepted by Bachs.', 'bit-form-bachs-gateway'); ?></p>
+            <p class="description"><?php echo esc_html__('Standalone checkout shortcode: [bfbg_checkout amount="25.00" currency="NGN"]. Set the amount and currency in the shortcode; do not accept untrusted client-side prices. Bachs requires a publicly reachable success URL. Local WordPress testing may require an HTTPS tunnel; localhost return URLs are not accepted by Bachs.', 'bit-form-bachs-gateway'); ?></p>
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <input type="hidden" name="action" value="bfbg_save_settings">
                 <?php wp_nonce_field('bfbg_save_settings', 'bfbg_nonce'); ?>
