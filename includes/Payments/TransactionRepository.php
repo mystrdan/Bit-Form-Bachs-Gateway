@@ -29,16 +29,17 @@ final class TransactionRepository
                 'payment_uuid' => $payment['payment_uuid'],
                 'checkout_id' => $payment['checkout_id'],
                 'reference' => $payment['reference'],
-                'form_id' => (int) $payment['form_id'],
-                'entry_id' => (int) $payment['entry_id'],
-                'field_key' => $payment['field_key'],
+                'integration' => $payment['integration'] ?? 'standalone',
+                'form_id' => isset($payment['form_id']) ? (int) $payment['form_id'] : null,
+                'entry_id' => isset($payment['entry_id']) ? (int) $payment['entry_id'] : null,
+                'field_key' => isset($payment['field_key']) ? $payment['field_key'] : null,
                 'expected_amount' => $payment['expected_amount'],
                 'currency' => $payment['currency'],
                 'status' => 'pending',
                 'created_at' => $now,
                 'updated_at' => $now,
             ),
-            array('%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s')
+            array('%s', '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s')
         );
 
         return $inserted === 1;
