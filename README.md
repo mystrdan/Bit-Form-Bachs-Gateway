@@ -61,11 +61,16 @@ A true native gateway listing remains a compatibility blocker until Bit Apps sup
 ## Current implementation
 
 - WordPress admin page under Settings → Bit Form Bachs stores sandbox credentials without displaying saved values and exposes the webhook endpoint.
-- The connection test calls Bachs' sandbox checkout-settings endpoint.\n- A read-only transaction ledger is available under Settings → Bachs Transactions and shows the latest 50 local transactions.
+- The connection test calls Bachs' sandbox checkout-settings endpoint.  
+- A read-only transaction ledger is available under Settings → Bachs Transactions and shows the latest 50 local transactions.
 - Payment and webhook-event tables are created on activation.
-- Checkout session creation uses Bachs embedded mode and server-side pricing, metadata and idempotency headers.\n- The `[bfbg_checkout amount="25.00" currency="NGN"]` shortcode renders the standalone Bachs Elements Payment Element. Its amount/currency configuration is HMAC-signed server-side; the REST endpoint does not accept a client-modified price.\n- Standalone checkout session creation is rate-limited, and the browser receives only a short-lived Bachs client secret plus an opaque payment-status token.\n- Both `checkout.completed` and `collection.succeeded` events are recognized, with amount/currency/reference checks before the local record is marked paid.
+- Checkout session creation uses Bachs embedded mode and server-side pricing, metadata and idempotency headers.  
+- The `[bfbg_checkout amount="25.00" currency="NGN"]` shortcode renders the standalone Bachs Elements Payment Element. Its amount/currency configuration is HMAC-signed server-side; the REST endpoint does not accept a client-modified price. Return URLs must be HTTPS and belong to the same WordPress host.  
+- Standalone checkout session creation is rate-limited, and the browser receives only a short-lived Bachs client secret plus an opaque payment-status token. Returned failed or expired attempts can start a fresh checkout; underpaid and review states remain blocked pending merchant review.  
+- Both `checkout.completed` and `collection.succeeded` events are recognized, with amount/currency/reference checks before the local record is marked paid. Conflicting late events cannot downgrade an already verified transaction.
 - Bachs webhook events are verified against the raw request body, checked for freshness, matched to checkout amount/currency/reference and Bit Form metadata, then deduplicated.
-- A verified paid Bit Form event is forwarded internally to Bit Form's documented custom-payment route. The adapter verifies the local paid state and calls the documented `savePaymentInfo()` API.\n- Fluent Forms Pro capability detection and API research are present; no Bachs Fluent Forms payment processor is enabled yet.
+- A verified paid Bit Form event is forwarded internally to Bit Form's documented custom-payment route. The adapter verifies the local paid state and calls the documented `savePaymentInfo()` API.  
+- Fluent Forms Pro capability detection and API research are present; no Bachs Fluent Forms payment processor is enabled yet.
 - Use `[bfbg_checkout amount="25.00" currency="NGN"]` to render the standalone checkout on a WordPress page. Amount and currency are signed into the server-rendered shortcode configuration; the public REST endpoint does not accept a client-edited price. The page loads the Bachs sandbox Elements SDK and mounts its Payment Element. Payment confirmation remains server-authoritative: the browser only displays progress, while the signed Bachs webhook updates the transaction. The standalone flow has not yet passed a real sandbox checkout on a WordPress installation. Bit Form and Fluent Forms handoffs are not yet complete. Do not use this development build to collect real customer payments.
 
 ## Documentation
