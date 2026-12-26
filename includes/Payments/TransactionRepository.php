@@ -45,6 +45,19 @@ final class TransactionRepository
         return $inserted === 1;
     }
 
+    public function get_recent(int $limit = 50): array
+    {
+        global $wpdb;
+
+        $limit = max(1, min(100, $limit));
+        $rows = $wpdb->get_results(
+            $wpdb->prepare("SELECT created_at, reference, expected_amount, currency, integration, status, checkout_id FROM {$this->payments_table} ORDER BY id DESC LIMIT %d", $limit),
+            ARRAY_A
+        );
+
+        return is_array($rows) ? $rows : array();
+    }
+
     public function find_by_payment_uuid(string $payment_uuid): ?array
     {
         global $wpdb;
