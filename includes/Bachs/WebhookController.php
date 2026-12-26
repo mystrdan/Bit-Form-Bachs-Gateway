@@ -2,6 +2,7 @@
 
 namespace BFBG\Bachs;
 
+use BFBG\BitForm\CustomPaymentAdapter;
 use BFBG\Payments\TransactionRepository;
 
 if (!defined('ABSPATH')) {
@@ -13,12 +14,14 @@ final class WebhookController
     private $settings;
     private $verifier;
     private $repository;
+    private $bitform_adapter;
 
-    public function __construct($settings, WebhookVerifier $verifier, TransactionRepository $repository)
+    public function __construct($settings, WebhookVerifier $verifier, TransactionRepository $repository, CustomPaymentAdapter $bitform_adapter)
     {
         $this->settings = $settings;
         $this->verifier = $verifier;
         $this->repository = $repository;
+        $this->bitform_adapter = $bitform_adapter;
     }
 
     public function register(): void
@@ -78,27 +81,52 @@ final class WebhookController
             $amount = isset($data['amount']) ? (string) $data['amount'] : '';
             $currency = isset($data['currency']) ? strtoupper((string) $data['currency']) : '';
             $reference = isset($data['reference']) ? (string) $data['reference'] : '';
+            $metadata = isset($data['metadata']) && is_array($data['metadata']) ? $data['metadata'] : array();
+            $metadata_matches = isset($metadata['formID'], $metadata['entryID'], $metadata['fieldKey'])
+                && hash_equals((string) $payment['form_id'], (string) $metadata['formID'])
+                && hash_equals((string) $payment['entry_id'], (string) $metadata['entryID'])
+                && hash_equals((string) $payment['field_key'], (string) $metadata['fieldKey']);
 
             if (
-                $amount !== (string) $payment['expected_amount']
+                !$metadata_matches
+                || $amount !== (string) $payment['expected_amount']
                 || $currency !== (string) $payment['currency']
                 || !hash_equals((string) $payment['reference'], $reference)
             ) {
                 $this->repository->update_status($checkout_id, 'review');
                 $outcome = 'mismatch';
             } elseif (($data['payment_status'] ?? '') === 'paid') {
-                $charge_id = isset($data['charge']['id']) ? sanitize_text_field($data['charge']['id']) : '';
-                if (!$this->repository->update_status($checkout_id, 'paid_verified', $charge_id)) {
-                    return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
+                if ($payment['status'] === 'review' || $payment['status'] === 'bitform_processing') {
+                    return new \WP_REST_Response(array('error' => 'manual_review_required'), 500);
                 }
-                $outcome = 'paid_verified';\n                $payment = $this->repository->find_by_checkout_id($checkout_id);\n                if ($payment && $payment['status'] !== 'bitform_saved') {\n                    $forwarded = $this->bitform_adapter->forward_verified_payment($payment, $data);\n                    if (is_wp_error($forwarded)) {\n                        return new \\WP_REST_Response(array('error' => 'bitform_persistence_failed'), 500);\n                    }\n                    $outcome = 'bitform_saved';\n                } elseif ($payment) {\n                    $outcome = 'bitform_saved';\n                }
+
+                if ($payment['status'] === 'bitform_saved') {
+                    $outcome = 'bitform_saved';
+                } else {
+                    $charge_id = isset($data['charge']['id']) ? sanitize_text_field($data['charge']['id']) : '';
+                    if ($payment['status'] === 'pending' && !$this->repository->update_status($checkout_id, 'paid_verified', $charge_id)) {
+                        return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
+                    }
+
+                    $payment = $this->repository->find_by_checkout_id($checkout_id);
+                    if (!$payment || $payment['status'] !== 'paid_verified') {
+                        return new \WP_REST_Response(array('error' => 'payment_not_ready_for_bitform'), 500);
+                    }
+
+                    $forwarded = $this->bitform_adapter->forward_verified_payment($payment, $data);
+                    if (is_wp_error($forwarded)) {
+                        return new \WP_REST_Response(array('error' => 'bitform_persistence_failed'), 500);
+                    }
+
+                    $outcome = 'bitform_saved';
+                }
             } else {
                 $outcome = 'not_paid';
             }
         } elseif ($event_type === 'collection.underpaid') {
             if ($checkout_id !== '') {
                 $payment = $this->repository->find_by_checkout_id($checkout_id);
-                if ($payment && !$this->repository->update_status($checkout_id, 'underpaid')) {
+                if ($payment && $payment['status'] !== 'bitform_saved' && !$this->repository->update_status($checkout_id, 'underpaid')) {
                     return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
                 }
                 $outcome = $payment ? 'underpaid' : 'unknown_checkout';
@@ -106,7 +134,7 @@ final class WebhookController
         } elseif ($event_type === 'collection.failed') {
             if ($checkout_id !== '') {
                 $payment = $this->repository->find_by_checkout_id($checkout_id);
-                if ($payment && !$this->repository->update_status($checkout_id, 'failed')) {
+                if ($payment && $payment['status'] !== 'bitform_saved' && !$this->repository->update_status($checkout_id, 'failed')) {
                     return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
                 }
                 $outcome = $payment ? 'failed' : 'unknown_checkout';
