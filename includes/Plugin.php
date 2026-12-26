@@ -13,6 +13,7 @@ require_once BFBG_PATH . 'includes/Admin/Settings.php';
 require_once BFBG_PATH . 'includes/Payments/Schema.php';
 require_once BFBG_PATH . 'includes/Payments/TransactionRepository.php';
 require_once BFBG_PATH . 'includes/Payments/CheckoutService.php';
+require_once BFBG_PATH . 'includes/Checkout/Controller.php';
 require_once BFBG_PATH . 'includes/Bachs/Client.php';
 require_once BFBG_PATH . 'includes/Bachs/WebhookVerifier.php';
 require_once BFBG_PATH . 'includes/Bachs/WebhookController.php';
