@@ -82,7 +82,7 @@ final class WebhookController
             $currency = isset($data['currency']) ? strtoupper((string) $data['currency']) : '';
             $reference = isset($data['reference']) ? (string) $data['reference'] : '';
             $metadata = isset($data['metadata']) && is_array($data['metadata']) ? $data['metadata'] : array();
-            $metadata_matches = $this->bitform_adapter === null || (isset($metadata['formID'], $metadata['entryID'], $metadata['fieldKey'])
+            $metadata_matches = ($payment['integration'] ?? 'bitform') !== 'bitform' || (isset($metadata['formID'], $metadata['entryID'], $metadata['fieldKey'])
                 && hash_equals((string) $payment['form_id'], (string) $metadata['formID'])
                 && hash_equals((string) $payment['entry_id'], (string) $metadata['entryID'])
                 && hash_equals((string) $payment['field_key'], (string) $metadata['fieldKey']));
@@ -113,7 +113,10 @@ final class WebhookController
                         return new \WP_REST_Response(array('error' => 'payment_not_ready'), 500);
                     }
 
-                    if ($this->bitform_adapter !== null) {
+                    if (($payment['integration'] ?? 'bitform') === 'bitform') {
+                        if ($this->bitform_adapter === null) {
+                            return new \\WP_REST_Response(array('error' => 'bitform_integration_unavailable'), 503);
+                        }
                         $forwarded = $this->bitform_adapter->forward_verified_payment($payment, $data);
                         if (is_wp_error($forwarded)) {
                             return new \WP_REST_Response(array('error' => 'bitform_persistence_failed'), 500);
