@@ -39,7 +39,7 @@ namespace {
         public $prefix = 'wp_';
         public $payment;
         public $events = array();
-        public function prepare($query, ...$args) { return $query; }
+        public function prepare($query, ...$args) { foreach ($args as $arg) { $query = preg_replace('/%s/', "'" . addslashes((string) $arg) . "'", $query, 1); } return $query; }
         public function get_var($query)
         {
             foreach ($this->events as $event) {
