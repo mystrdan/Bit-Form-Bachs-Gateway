@@ -72,8 +72,16 @@ final class Plugin
         $settings->register();
 
         $repository = new Payments\TransactionRepository();
-        $bitform_adapter = new BitForm\CustomPaymentAdapter($repository);
-        $bitform_adapter->register();
+        $compatibility = new BitForm\Compatibility();
+        $bitform_adapter = null;
+
+        // Bit Form Pro is an optional integration. The core plugin must boot
+        // without Bit Form or Bit Form Pro; only register this adapter when
+        // its documented custom-payment API is present.
+        if ($compatibility->is_custom_payment_api_available()) {
+            $bitform_adapter = new BitForm\CustomPaymentAdapter($repository);
+            $bitform_adapter->register();
+        }
 
         $webhook = new Bachs\WebhookController(
             $settings,
@@ -100,7 +108,7 @@ final class Plugin
 
         echo '<div class="notice notice-warning"><p>';
         echo esc_html__(
-            'Bit Form – Bachs Gateway is installed, but the Bit Form Pro custom-payment API was not detected. Payment processing is unavailable until a compatible Bit Form Pro version is active.',
+            'The optional Bit Form Pro integration is not active. The core Bachs gateway is designed to operate independently; Bit Form Pro is only needed for its documented custom-payment handoff. Standalone checkout is still under development in this build.',
             'bit-form-bachs-gateway'
         );
         echo '</p></div>';
