@@ -26,10 +26,11 @@
         return data;
     }
 
-    async function pollPayment(root, statusUrl, nonce, paymentToken) {
+    async function pollPayment(root, statusUrl, nonce, paymentToken, checkoutId) {
         showMessage(root, 'Payment submitted. Waiting for secure confirmation…', 'pending');
         for (var attempt = 0; attempt < 40; attempt += 1) {
-            var result = await requestJson(statusUrl, nonce, { payment_token: paymentToken });
+            var lookup = paymentToken ? { payment_token: paymentToken } : { checkout_id: checkoutId };
+            var result = await requestJson(statusUrl, nonce, lookup);
             if (result.confirmed) {
                 showMessage(root, 'Payment confirmed. Thank you.', 'success');
                 return;
@@ -56,6 +57,8 @@
         var paymentToken = '';
         var ready = false;
         var busy = false;
+        var returnParams = new URLSearchParams(window.location.search);
+        var returnedCheckoutId = returnParams.get('checkout_id');
 
         if (!button || !paymentContainer) {
             return;
@@ -83,6 +86,12 @@
                     busy = false;
                     cancelButton.disabled = false;
                 }
+            });
+        }
+
+        if (returnParams.get('bfbg_return') === '1' && returnedCheckoutId) {
+            pollPayment(root, statusUrl, nonce, '', returnedCheckoutId).catch(function () {
+                showMessage(root, 'Payment return received. Confirmation is pending on the merchant server.', 'pending');
             });
         }
 
