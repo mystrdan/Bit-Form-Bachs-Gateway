@@ -42,6 +42,14 @@ Do not use production credentials or real payments with this development build.
 * A Bachs sandbox account with the required API permissions.
 * A publicly reachable success URL. Local development may require an HTTPS tunnel.
 
+== Usage ==
+
+After configuring your Bachs sandbox API key and webhook signing secret under Settings → Bit Form Bachs, add the shortcode to a WordPress page:
+
+[bfbg_checkout amount="25.00" currency="NGN"]
+
+The amount and currency are configured by the site administrator in the shortcode. The public checkout endpoint verifies a signed configuration and does not trust a price sent by the browser. Configure the Bachs webhook destination to the endpoint shown on the settings page. Use a public HTTPS site or tunnel for Bachs success URLs.
+
 == Frequently Asked Questions ==
 
 = Does this add Bachs to Bit Form's native gateway selector? =
