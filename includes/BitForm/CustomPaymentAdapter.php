@@ -29,18 +29,16 @@ final class CustomPaymentAdapter
             return new \WP_Error('bfbg_rest_unavailable', __('WordPress REST API is unavailable.', 'bit-form-bachs-gateway'));
         }
 
-        $metadata = array(
-            'formID' => (string) $payment['form_id'],
-            'entryID' => (string) $payment['entry_id'],
-            'fieldKey' => (string) $payment['field_key'],
-        );
-
         $payload = array(
             'checkout_id' => (string) $payment['checkout_id'],
             'reference' => (string) $payment['reference'],
             'paymentType' => 'Bachs',
             'transactionId' => isset($event_data['charge']['id']) ? (string) $event_data['charge']['id'] : '',
-            'metadata' => $metadata,
+            'metadata' => array(
+                'formID' => (string) $payment['form_id'],
+                'entryID' => (string) $payment['entry_id'],
+                'fieldKey' => (string) $payment['field_key'],
+            ),
             'amount' => (string) $payment['expected_amount'],
             'currency' => (string) $payment['currency'],
             'payment_status' => 'paid',
@@ -57,6 +55,11 @@ final class CustomPaymentAdapter
 
         if (!($response instanceof \WP_REST_Response) || $response->get_status() < 200 || $response->get_status() >= 300) {
             return new \WP_Error('bfbg_bitform_callback_failed', __('Bit Form did not accept the verified payment callback.', 'bit-form-bachs-gateway'));
+        }
+
+        $saved_payment = $this->repository->find_by_checkout_id((string) $payment['checkout_id']);
+        if (!$saved_payment || $saved_payment['status'] !== 'bitform_saved') {
+            return new \WP_Error('bfbg_bitform_persistence_unconfirmed', __('Bit Form did not confirm that the payment was saved.', 'bit-form-bachs-gateway'));
         }
 
         return true;
