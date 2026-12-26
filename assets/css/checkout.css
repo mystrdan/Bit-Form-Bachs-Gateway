@@ -23,6 +23,12 @@
 .bfbg-checkout .bfbg-message[data-state="success"] {
     color: #176b3a;
 }
+.bfbg-checkout .bfbg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+}
 .bfbg-checkout .bfbg-start {
     cursor: pointer;
 }
