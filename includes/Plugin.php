@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once BFBG_PATH . 'includes/BitForm/Compatibility.php';
+require_once BFBG_PATH . 'includes/BitForm/Compatibility.php';\nrequire_once BFBG_PATH . 'includes/BitForm/CustomPaymentAdapter.php';
 require_once BFBG_PATH . 'includes/Admin/Settings.php';
 require_once BFBG_PATH . 'includes/Payments/Schema.php';
 require_once BFBG_PATH . 'includes/Payments/TransactionRepository.php';
