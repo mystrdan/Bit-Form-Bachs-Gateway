@@ -25,19 +25,24 @@ final class CheckoutService
         $entry_id = isset($input['entry_id']) ? absint($input['entry_id']) : 0;
         $field_key = isset($input['field_key']) ? sanitize_text_field($input['field_key']) : '';
 
-        if (!preg_match('/^[0-9]{1,12}(\\.[0-9]{1,2})?$/', $amount) || (float) $amount <= 0) {
-            return new \\WP_Error('bfbg_invalid_amount', __('The payment amount is invalid.', 'bit-form-bachs-gateway'));
+        if (!preg_match('/^[0-9]{1,12}(\.[0-9]{1,2})?$/', $amount) || trim(str_replace('.', '', $amount), '0') === '') {
+            return new \WP_Error('bfbg_invalid_amount', __('The payment amount is invalid.', 'bit-form-bachs-gateway'));
         }
 
         if (!preg_match('/^[A-Z]{3}$/', $currency)) {
-            return new \\WP_Error('bfbg_invalid_currency', __('The payment currency must be a three-letter ISO code.', 'bit-form-bachs-gateway'));
+            return new \WP_Error('bfbg_invalid_currency', __('The payment currency must be a three-letter ISO code.', 'bit-form-bachs-gateway'));
         }
 
         if ($form_id < 1 || $entry_id < 1 || $field_key === '' || strlen($field_key) > 191) {
-            return new \\WP_Error('bfbg_invalid_bitform_context', __('A valid Bit Form form, entry and payment field are required.', 'bit-form-bachs-gateway'));
+            return new \WP_Error('bfbg_invalid_bitform_context', __('A valid Bit Form form, entry and payment field are required.', 'bit-form-bachs-gateway'));
         }
 
-        $amount_parts = explode('.', $amount, 2);\n        $whole = ltrim($amount_parts[0], '0');\n        $whole = $whole === '' ? '0' : $whole;\n        $fraction = isset($amount_parts[1]) ? str_pad($amount_parts[1], 2, '0') : '00';\n        $amount = $whole . '.' . $fraction;
+        $amount_parts = explode('.', $amount, 2);
+        $whole = ltrim($amount_parts[0], '0');
+        $whole = $whole === '' ? '0' : $whole;
+        $fraction = isset($amount_parts[1]) ? str_pad($amount_parts[1], 2, '0') : '00';
+        $amount = $whole . '.' . $fraction;
+
         $uuid = wp_generate_uuid4();
         $reference = 'bfbg-' . str_replace('-', '', $uuid);
         $success_url = add_query_arg('bfbg_return', '1', home_url('/'));
@@ -71,7 +76,7 @@ final class CheckoutService
         ));
 
         if (!$created) {
-            return new \\WP_Error('bfbg_transaction_store_failed', __('The checkout was created but could not be safely linked to the form entry. Do not retry payment; contact the site administrator.', 'bit-form-bachs-gateway'));
+            return new \WP_Error('bfbg_transaction_store_failed', __('The checkout was created but could not be safely linked to the form entry. Do not retry payment; contact the site administrator.', 'bit-form-bachs-gateway'));
         }
 
         return array(
