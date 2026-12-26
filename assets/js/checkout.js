@@ -75,6 +75,10 @@
                 button.textContent = 'Payment confirmed';
                 return;
             }
+            if (['underpaid', 'review'].indexOf(result.status) !== -1) {
+                button.disabled = true;
+                return;
+            }
             if (['failed', 'expired'].indexOf(result.status) !== -1) {
                 sessionData = null;
                 checkout = null;
@@ -174,6 +178,7 @@
                 } else if (result && result.status === 'processing') {
                     if (cancelButton) { cancelButton.hidden = false; }
                     showMessage(root, 'Payment is processing. Waiting for merchant confirmation…', 'pending');
+                    watchPayment(paymentToken);
                 } else if (result && result.paymentIntent && result.paymentIntent.status === 'requires_action') {
                     if (cancelButton) { cancelButton.hidden = false; }
                     showMessage(root, 'Complete the verification step, then press the button again.', 'ready');
