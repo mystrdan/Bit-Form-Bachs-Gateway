@@ -15,6 +15,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js for frontend syntax checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check standalone checkout JavaScript syntax
+        run: node --check assets/js/checkout.js
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
