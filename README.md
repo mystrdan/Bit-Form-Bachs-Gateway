@@ -14,6 +14,10 @@ An independently installable WordPress plugin intended to connect Bachs payments
 - Bachs provides separate sandbox credentials and API base URL. Sandbox charges are simulated. Its checkout API supports server-created checkout sessions and signed webhook confirmation.
 - Bachs webhook V2 signatures use `X-Bachs-Signature-V2`, with HMAC-SHA256 over `<timestamp>.<raw request body>`; the timestamp should be checked for freshness and event IDs deduplicated.
 
+## Compatibility policy
+
+The target is broad backward compatibility across Bit Form and Bit Form Pro releases wherever the required payment hooks and public APIs exist. Do not hard-code one installed version as the only supported target. Maintain a tested compatibility matrix covering supported Bit Form/Pro pairs and PHP/WordPress combinations, use version/capability adapters for documented API changes, and fail closed with a clear admin notice when a required capability is absent. Do not promise literally every historical release: unsupported PHP/WordPress environments and releases without the required payment lifecycle cannot be made compatible safely. Add each newly tested release to the matrix before claiming support.
+
 ## Integration decision
 
 The first safe implementation target is a **Bit Form Pro custom-payment adapter** packaged as a standalone WordPress plugin. It will use only the documented Bit Form verification and success hooks. This is a supported documented integration path, but it is **not equivalent to a native gateway tile/account connector**.
