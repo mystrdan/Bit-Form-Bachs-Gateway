@@ -26,7 +26,7 @@ final class Schema
             form_id bigint(20) unsigned NOT NULL,
             entry_id bigint(20) unsigned NOT NULL,
             field_key varchar(191) NOT NULL,
-            expected_amount decimal(20,8) NOT NULL,
+            expected_amount decimal(20,2) NOT NULL,
             currency char(3) NOT NULL,
             status varchar(24) NOT NULL DEFAULT 'pending',
             transaction_id varchar(100) NOT NULL DEFAULT '',
