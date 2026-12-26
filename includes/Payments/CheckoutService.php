@@ -21,6 +21,7 @@ final class CheckoutService
     {
         $amount = isset($input['amount']) ? trim((string) $input['amount']) : '';
         $currency = isset($input['currency']) ? strtoupper(sanitize_text_field($input['currency'])) : '';
+        $integration = isset($input['integration']) ? sanitize_key($input['integration']) : 'standalone';
         $form_id = isset($input['form_id']) ? absint($input['form_id']) : 0;
         $entry_id = isset($input['entry_id']) ? absint($input['entry_id']) : 0;
         $field_key = isset($input['field_key']) ? sanitize_text_field($input['field_key']) : '';
@@ -53,11 +54,11 @@ final class CheckoutService
             'success_url' => $success_url,
             'reference' => $reference,
             'idempotency_key' => $reference . '-create',
-            'metadata' => array(
+            'metadata' => $integration === 'bitform' ? array(
                 'formID' => (string) $form_id,
                 'entryID' => (string) $entry_id,
                 'fieldKey' => $field_key,
-            ),
+            ) : array(),
         ));
 
         if (is_wp_error($session)) {
@@ -68,9 +69,10 @@ final class CheckoutService
             'payment_uuid' => $uuid,
             'checkout_id' => $session['checkout_id'],
             'reference' => $reference,
-            'form_id' => $form_id,
-            'entry_id' => $entry_id,
-            'field_key' => $field_key,
+            'integration' => $integration,
+            'form_id' => $integration === 'bitform' ? $form_id : null,
+            'entry_id' => $integration === 'bitform' ? $entry_id : null,
+            'field_key' => $integration === 'bitform' ? $field_key : null,
             'expected_amount' => $amount,
             'currency' => $currency,
         ));
