@@ -1,0 +1,101 @@
+# Compatibility findings
+
+Research snapshot: 26 December 2026. Re-check upstream documentation before each release.
+
+## Bit Form
+
+### Published payment model
+
+Bit Form's payment setup documentation currently names these built-in gateways:
+
+- PayPal
+- Stripe
+- Razorpay
+- Mollie
+- Square
+- Authorize.net
+
+Payment fields are a Bit Form Pro feature. The current payment documentation says developers can connect another gateway through the Custom Payment Webhook.
+
+### Documented custom-payment contract
+
+The Bit Form Pro documentation describes:
+
+1. The gateway creates a payment and includes metadata named exactly `formID`, `entryID` and `fieldKey`.
+2. The gateway posts the successful payment details to `/wp-json/bitform/v1/payments/custom_payment` (or the plain-permalink REST query form).
+3. Bit Form passes the decoded body to `bitform_custom_payment_verify`. Since Bit Form Pro 3.3.0, the filter must return `true`; otherwise the callback is rejected.
+4. On acceptance, Bit Form fires `bitform_custom_payment_transaction_success`.
+5. The documented persistence API is `BitCode\\BitFormPro\\API\\CustomPayment::savePaymentInfo($formId, $entryId, $fieldKey, $paymentType, $transactionId, $paymentStringData)`.
+
+The plugin must independently verify the Bachs event before returning true. It must not trust a callback merely because it reached the Bit Form REST endpoint.
+
+### Native gateway status
+
+The public payment docs show a fixed list of gateways and document the custom webhook route, not a public gateway registration API for adding a tile to Available Payment Gateways or a Bachs account connector. Bit Apps support has also publicly stated that there is no custom gateway UI at present, while recommending action hooks/webhooks.
+
+**Conclusion:** the public contract supports a custom-payment integration, not confirmed native gateway registration. No undocumented classes, database tables, admin endpoints or frontend builder internals will be patched. Native registration is blocked pending an explicit supported API from Bit Apps or verified authorized source-level evidence.
+
+### Required validation against an actual site
+
+- Obtain the user's installed Bit Form and Bit Form Pro versions.
+- Confirm that Pro is active and the custom payment verification filter is present.
+- Confirm the exact timing at which the form entry and payment field key become available for a pending checkout.
+- Confirm how the form frontend expects a custom payment flow to initialize and return.
+- Verify the documented `savePaymentInfo()` behavior and error handling on the installed Pro release.
+- Test compatibility against the user's licensed installation; public docs alone cannot prove runtime compatibility.
+
+## Bachs
+
+### Environments and credentials
+
+| Environment | API base URL | Key prefix | Money movement |
+|---|---|---|---|
+| Sandbox | `https://sandbox-api.bachs.io` | `sk_sandbox_` | Simulated |
+| Production | `https://api.bachs.io` | `sk_live_` | Real |
+
+Keys are sent as Bearer credentials. The integration needs only the least-privilege scopes required for creating checkouts and reading payment state. Sandbox and production accounts, keys and webhook endpoints are separate.
+
+### Checkout and confirmation
+
+Bachs documents server-side creation of checkout sessions using `POST /v1/checkout-sessions`, with an `Idempotency-Key` header. The server retains the checkout identifier and links it to the pending WordPress/Bit Form transaction. The exact hosted-redirect request/response schema must be pinned to the current Checkout API reference before implementation; embedded Elements examples are not to be mistaken for hosted checkout.
+
+### Webhook contract
+
+Bachs documents V2 signatures in `X-Bachs-Signature-V2`:
+
+- Header format includes `t=<unix timestamp>` and one or more `v1=<hex signature>` values.
+- Expected digest: HMAC-SHA256 of `<timestamp>.<raw request body>` using the endpoint signing secret.
+- Enforce a bounded timestamp tolerance (the documented example uses 300 seconds).
+- Compare signatures in constant time.
+- Parse JSON only after preserving the exact raw request body for signature verification.
+- Deduplicate on the event's unique `id`.
+
+Relevant payment events include `checkout.completed`, `collection.succeeded`, `collection.failed` and, for crypto collection flows, `collection.underpaid`. Event names and payload details must be checked against the actual payment method and the account's enabled configuration.
+
+### Payment acceptance rules
+
+A payment can be recorded only after a verified event or a server-side Bachs retrieval confirms the payment. Match the checkout/payment reference, expected amount, currency, status and Bit Form metadata against the pending local transaction. A browser redirect alone never marks payment successful.
+
+## Compatibility matrix
+
+| Area | Finding | Status |
+|---|---|---|
+| WordPress plugin packaging | Standard standalone plugin is viable | Confirmed in principle |
+| Bit Form Pro payment fields | Pro required | Documented |
+| Bit Form custom payment callback | Verification filter + success action documented | Documented |
+| Bit Form native gateway registration | No public extension contract found | Blocked / unconfirmed |
+| Bachs sandbox credentials | Separate sandbox API and simulated charges | Documented |
+| Bachs checkout creation | Server-side checkout sessions and idempotency documented | Documented; hosted mode details to pin |
+| Bachs webhook verification | V2 HMAC signature and event ID documented | Documented |
+| End-to-end runtime compatibility | Requires installed Bit Form Pro and Bachs sandbox | Not yet tested |
+
+## Primary references
+
+- Bit Form payments: https://bit-form.com/wp-docs/payments-setup/
+- Bit Form custom payment webhook: https://bit-form.com/wp-docs/payments-setup/setup-custom-payment-webhook/
+- Bit Form PHP action hooks: https://bit-form.com/wp-docs/developer-docs/php-action-hooks/
+- Bit Form Pro changelog: https://bit-form.com/wp-docs/pro-changelogs/
+- Bachs authentication: https://docs.bachs.io/authentication
+- Bachs checkout Elements guide: https://docs.bachs.io/guides/checkout/elements
+- Bachs webhook/signature example: https://docs.bachs.io/build/use-cases/saas-subscriptions
+- Bachs WooCommerce integration (useful implementation reference, not a Bit Form adapter): https://docs.bachs.io/integrate/woocommerce
