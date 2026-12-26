@@ -1,0 +1,32 @@
+.bfbg-checkout {
+    max-width: 34rem;
+    padding: 1.25rem;
+    border: 1px solid #d9dee7;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+.bfbg-checkout .bfbg-total {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+.bfbg-checkout .bfbg-payment-element {
+    min-height: 5rem;
+    margin: 1rem 0;
+}
+.bfbg-checkout .bfbg-message {
+    min-height: 1.5rem;
+}
+.bfbg-checkout .bfbg-message[data-state="error"],
+.bfbg-checkout .bfbg-message[data-state="warning"] {
+    color: #a12622;
+}
+.bfbg-checkout .bfbg-message[data-state="success"] {
+    color: #176b3a;
+}
+.bfbg-checkout .bfbg-start {
+    cursor: pointer;
+}
+.bfbg-checkout .bfbg-start:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
