@@ -93,8 +93,15 @@ final class WebhookController
                 || $currency !== (string) $payment['currency']
                 || !hash_equals((string) $payment['reference'], $reference)
             ) {
-                $this->repository->update_status($checkout_id, 'review');
-                $outcome = 'mismatch';
+                if (in_array($payment['status'], array('pending', 'underpaid', 'failed'), true)) {
+                    if (!$this->repository->update_status($checkout_id, 'review')) {
+                        return new \\WP_REST_Response(array('error' => 'payment_update_failed'), 500);
+                    }
+                    $outcome = 'mismatch';
+                } else {
+                    // Never downgrade an already verified or fulfilled payment because a later event conflicts.
+                    $outcome = 'mismatch_after_payment';
+                }
             } elseif (($event_type === 'checkout.completed' && ($data['payment_status'] ?? '') === 'paid')
                 || ($event_type === 'collection.succeeded' && strtoupper((string) ($data['status'] ?? '')) === 'SUCCEEDED')) {
                 if ($payment['status'] === 'review' || $payment['status'] === 'bitform_processing') {
