@@ -4,7 +4,7 @@
 
 Ship one independently installable WordPress plugin. It owns Bachs credentials, checkout creation, webhook verification, diagnostics and the adapter that communicates with Bit Form Pro's documented custom-payment contract.
 
-The first milestone is a **custom-payment adapter**, not a claimed native Bit Form gateway tile. Keep the Bit Form adapter isolated so a future officially supported native gateway adapter can be introduced without replacing the Bachs API client or payment domain logic.
+The first milestone is a **custom-payment adapter**, not a claimed native Bit Form gateway tile. The sandbox foundation now includes admin credential storage, transaction/event tables, a server-side embedded checkout client, checkout orchestration, and a signed webhook route. The Bit Form entry-creation and success-persistence bridge remains unimplemented. Keep the Bit Form adapter isolated so a future officially supported native gateway adapter can be introduced without replacing the Bachs API client or payment domain logic.
 
 ## Proposed module layout
 
