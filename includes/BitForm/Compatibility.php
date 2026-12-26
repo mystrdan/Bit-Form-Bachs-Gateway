@@ -9,22 +9,18 @@ if (!defined('ABSPATH')) {
 final class Compatibility
 {
     /**
-     * The documented legacy class name remains an alias after the Pro
-     * framework migration. Prefer this public compatibility name until
-     * Bit Apps documents a stable replacement for external integrations.
+     * Bit Form's published custom-payment example documents this class name.
+     * Keep the adapter tied to that public contract until Bit Apps documents
+     * a replacement class or a new external gateway API.
      */
     private const CUSTOM_PAYMENT_CLASSES = array(
         'BitCode\\BitFormPro\\API\\CustomPayment',
-        'BitApps\\BitFormPro\\API\\CustomPayment',
     );
 
     public function get_custom_payment_class()
     {
         foreach (self::CUSTOM_PAYMENT_CLASSES as $class_name) {
-            if (
-                class_exists($class_name)
-                && method_exists($class_name, 'savePaymentInfo')
-            ) {
+            if (class_exists($class_name) && method_exists($class_name, 'savePaymentInfo')) {
                 return $class_name;
             }
         }
