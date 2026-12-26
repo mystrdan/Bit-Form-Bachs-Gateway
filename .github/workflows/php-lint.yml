@@ -32,6 +32,9 @@ jobs:
       - name: Run standalone checkout service test
         run: php tests/CheckoutServiceTest.php
 
+      - name: Run standalone checkout controller test
+        run: php tests/CheckoutControllerTest.php
+
       - name: Run Fluent Forms capability test
         run: php tests/FluentFormsCompatibilityTest.php
 
