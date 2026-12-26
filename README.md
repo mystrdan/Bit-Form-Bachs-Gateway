@@ -4,7 +4,7 @@ An independently installable WordPress plugin intended to connect Bachs payments
 
 ## Project status
 
-**Research and compatibility phase — sandbox-only.** This repository is the canonical project repository. No payment code or live-payment capability has been released yet.
+**Sandbox foundation implemented — not yet ready for end-to-end site testing.** The repository now contains the admin credential screen and connection check, transaction/event storage, a Bachs embedded-checkout client/service, V2 webhook verification, and a guarded adapter to Bit Form's documented custom-payment callback. The form-builder/frontend initiation path and real Bit Form Pro + Bachs sandbox verification are still outstanding. Live mode is not implemented.
 
 ### Confirmed integration facts
 
@@ -52,6 +52,16 @@ A true native gateway listing remains a compatibility blocker until Bit Apps sup
 - WordPress and PHP minimums will be set after the supported Bit Form Pro compatibility range is verified.
 - Bit Form Pro is required for payment fields and its documented custom-payment webhook.
 - A Bachs sandbox account and appropriately scoped sandbox API key are required for end-to-end payment tests.
+
+## Current implementation
+
+- WordPress admin page under Settings → Bit Form Bachs stores sandbox credentials without displaying saved values and exposes the webhook endpoint.
+- The connection test calls Bachs' sandbox checkout-settings endpoint.
+- Payment and webhook-event tables are created on activation.
+- Checkout session creation uses Bachs embedded mode and server-side pricing, metadata and idempotency headers.
+- Bachs webhook events are verified against the raw request body, checked for freshness, matched to checkout amount/currency/reference and Bit Form metadata, then deduplicated.
+- A verified paid event is forwarded internally to Bit Form's documented custom-payment route. The adapter verifies the local paid state and calls the documented `savePaymentInfo()` API.
+- The checkout service is not yet connected to a Bit Form frontend/payment-field lifecycle. Do not use this build to collect real or test customer payments until that bridge is completed and tested.
 
 ## Documentation
 
