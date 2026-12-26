@@ -63,7 +63,10 @@ final class Controller
             <div class="bfbg-payment-element" aria-live="polite"></div>
             <div class="bfbg-verification"></div>
             <p class="bfbg-message" role="status" aria-live="polite"></p>
-            <button type="button" class="bfbg-start"><?php echo esc_html($attributes['button']); ?></button>
+            <div class="bfbg-actions">
+                <button type="button" class="bfbg-start"><?php echo esc_html($attributes['button']); ?></button>
+                <button type="button" class="bfbg-cancel" hidden><?php echo esc_html__('Cancel current attempt', 'bit-form-bachs-gateway'); ?></button>
+            </div>
         </section>
         <?php
         return (string) ob_get_clean();
