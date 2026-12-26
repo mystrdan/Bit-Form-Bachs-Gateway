@@ -81,6 +81,10 @@ final class CustomPaymentAdapter
         }
 
         return isset($metadata['formID'], $metadata['entryID'], $metadata['fieldKey'])
+            && ($values['paymentType'] ?? '') === 'Bachs'
+            && ($values['payment_status'] ?? '') === 'paid'
+            && (string) ($values['amount'] ?? '') === (string) $payment['expected_amount']
+            && strtoupper((string) ($values['currency'] ?? '')) === (string) $payment['currency']
             && hash_equals((string) $payment['form_id'], (string) $metadata['formID'])
             && hash_equals((string) $payment['entry_id'], (string) $metadata['entryID'])
             && hash_equals((string) $payment['field_key'], (string) $metadata['fieldKey'])
