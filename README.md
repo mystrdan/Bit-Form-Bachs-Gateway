@@ -1,6 +1,6 @@
 # Bit Form – Bachs Gateway
 
-An independently installable WordPress plugin for Bachs payments, with optional integrations for Bit Form and Bit Form Pro. The core payment engine must not depend on either plugin.
+An independently installable WordPress plugin for Bachs payments, with optional integrations for Bit Form Pro and Fluent Forms Pro. The core payment engine must not depend on either form builder.
 
 ## Project status
 
@@ -14,9 +14,9 @@ An independently installable WordPress plugin for Bachs payments, with optional 
 - Bachs provides separate sandbox credentials and API base URL. Sandbox charges are simulated. Its checkout API supports server-created checkout sessions and signed webhook confirmation.
 - Bachs webhook V2 signatures use `X-Bachs-Signature-V2`, with HMAC-SHA256 over `<timestamp>.<raw request body>`; the timestamp should be checked for freshness and event IDs deduplicated.
 
-## Optional Bit Form compatibility
+## Optional form-builder integrations
 
-Bit Form and Bit Form Pro are optional integrations, not plugin dependencies. The plugin must install, activate, configure Bachs, create and reconcile its own standalone checkouts, and retain its own transaction records when neither Bit Form product is installed. When Bit Form Pro and its documented custom-payment API are detected, the plugin may additionally hand a verified payment into a Bit Form Pro entry. Bit Form Free without that Pro API must not disable standalone checkout. Missing Pro capability must never be reported as a failure of the core Bachs payment engine.
+Bit Form, Bit Form Pro, Fluent Forms and Fluent Forms Pro are optional integrations, not plugin dependencies. The plugin must install, activate, configure Bachs, create and reconcile its own standalone checkouts, and retain its own transaction records when neither form builder is installed. Bit Form Pro uses its documented custom-payment webhook lifecycle. Fluent Forms Pro exposes documented BasePaymentMethod and BaseProcessor extension classes; the Bachs adapter for that API is still being built and must not be represented as ready. Missing form-builder or Pro capability must never disable standalone checkout.
 
 ## Compatibility policy
 
@@ -24,7 +24,7 @@ The target is broad backward compatibility across Bit Form and Bit Form Pro rele
 
 ## Integration decision
 
-The first safe implementation target is a **standalone Bachs checkout** packaged as an independently installable WordPress plugin, with the Bit Form Pro custom-payment adapter as an optional integration. It will use only the documented Bit Form verification and success hooks. This is a supported documented integration path, but it is **not equivalent to a native gateway tile/account connector**.
+The first safe implementation target is a **standalone Bachs checkout** packaged as an independently installable WordPress plugin, with separate Bit Form Pro and Fluent Forms Pro adapters as optional integrations. It will use only the documented Bit Form verification and success hooks. This is a supported documented integration path, but it is **not equivalent to a native gateway tile/account connector**.
 
 A true native gateway listing remains a compatibility blocker until Bit Apps supplies or confirms a supported gateway registration contract (or we can verify one in the licensed plugin source with permission). We will keep the adapter boundary modular so a native adapter can be added later without rewriting the Bachs client.
 
@@ -49,13 +49,13 @@ A true native gateway listing remains a compatibility blocker until Bit Apps sup
 5. **Standalone checkout** — own shortcode/block, secure server-side session creation, standalone transaction context and webhook reconciliation without Bit Form.
 6. **Optional Bit Form Pro adapter** — documented verification filter and payment-success action; save payment only after verified server-side confirmation.
 7. **Automated tests** — signature, replay, duplicate event, wrong amount/currency/reference, missing metadata, API failure and compatibility tests.
-8. **Local WordPress QA** — install and test against the user's licensed Bit Form Pro installation and a Bachs sandbox account.
-9. **Native gateway feasibility** — revisit only with a supported Bit Form extension contract.
+9. **Local WordPress QA** — install and test against the user's licensed Bit Form Pro installation and a Bachs sandbox account.
+10. **Native gateway feasibility** — revisit only with a supported Bit Form extension contract.
 
 ## Requirements (provisional)
 
 - WordPress and PHP minimums will be set after the supported Bit Form Pro compatibility range is verified.
-- Bit Form and Bit Form Pro are optional. Bit Form Pro is needed only for its optional payment-entry handoff.
+- Bit Form and Bit Form Pro are optional. Bit Form Pro is needed only for its optional payment-entry handoff.\n- Fluent Forms and Fluent Forms Pro are optional. Fluent Forms Pro is needed only for its optional payment-method integration.
 - A Bachs sandbox account and appropriately scoped sandbox API key are required for end-to-end payment tests.
 
 ## Current implementation
@@ -66,7 +66,7 @@ A true native gateway listing remains a compatibility blocker until Bit Apps sup
 - Checkout session creation uses Bachs embedded mode and server-side pricing, metadata and idempotency headers.
 - Bachs webhook events are verified against the raw request body, checked for freshness, matched to checkout amount/currency/reference and Bit Form metadata, then deduplicated.
 - A verified paid event is forwarded internally to Bit Form's documented custom-payment route. The adapter verifies the local paid state and calls the documented `savePaymentInfo()` API.
-- The standalone checkout UI and secure public session-creation route are not yet complete. The optional Bit Form frontend/payment-field lifecycle bridge is also outstanding. Do not use this build to collect real or test customer payments until that bridge is completed and tested.
+- The standalone checkout UI and secure public session-creation route are not yet complete. The optional Bit Form frontend/payment-field lifecycle bridge and Fluent Forms Pro payment processor are also outstanding. The Fluent Forms Pro capability detector is groundwork only. Do not use this build to collect real or test customer payments until that bridge is completed and tested.
 
 ## Documentation
 
