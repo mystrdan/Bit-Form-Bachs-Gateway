@@ -34,7 +34,11 @@ final class CheckoutService
             return new \WP_Error('bfbg_invalid_currency', __('The payment currency must be a three-letter ISO code.', 'bit-form-bachs-gateway'));
         }
 
-        if ($form_id < 1 || $entry_id < 1 || $field_key === '' || strlen($field_key) > 191) {
+        if (!in_array($integration, array('standalone', 'bitform'), true)) {
+            return new \WP_Error('bfbg_invalid_integration', __('The checkout integration mode is invalid.', 'bit-form-bachs-gateway'));
+        }
+
+        if ($integration === 'bitform' && ($form_id < 1 || $entry_id < 1 || $field_key === '' || strlen($field_key) > 191)) {
             return new \WP_Error('bfbg_invalid_bitform_context', __('A valid Bit Form form, entry and payment field are required.', 'bit-form-bachs-gateway'));
         }
 
