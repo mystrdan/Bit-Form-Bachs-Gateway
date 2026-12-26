@@ -47,7 +47,12 @@ final class Controller
             return '<p class="bfbg-error">' . esc_html__('Checkout configuration is invalid. Please contact the site administrator.', 'bit-form-bachs-gateway') . '</p>';
         }
 
-        $token = $this->sign_config(array('amount' => $amount, 'currency' => $currency));
+        $page_url = get_permalink();
+        if (!is_string($page_url) || $page_url === '') {
+            $page_url = home_url('/');
+        }
+        $success_url = add_query_arg('bfbg_return', '1', $page_url);
+        $token = $this->sign_config(array('amount' => $amount, 'currency' => $currency, 'success_url' => $success_url));
         $id = wp_unique_id('bfbg-checkout-');
         wp_enqueue_script('bfbg-bachs-elements');
         wp_enqueue_script('bfbg-checkout');
@@ -101,6 +106,7 @@ final class Controller
             'integration' => 'standalone',
             'amount' => $config['amount'],
             'currency' => $config['currency'],
+            'success_url' => $config['success_url'] ?? home_url('/'),
         ));
 
         if (is_wp_error($result)) {
@@ -117,11 +123,15 @@ final class Controller
         }
 
         $token = sanitize_text_field((string) $request->get_param('payment_token'));
-        if (!preg_match('/^[a-f0-9-]{36}$/i', $token)) {
-            return new \WP_REST_Response(array('error' => 'invalid_payment_token'), 400);
-        }
+        $checkout_id = sanitize_text_field((string) $request->get_param('checkout_id'));
 
-        $payment = $this->repository->find_by_payment_uuid($token);
+        if ($token !== '' && preg_match('/^[a-f0-9-]{36}$/i', $token)) {
+            $payment = $this->repository->find_by_payment_uuid($token);
+        } elseif ($checkout_id !== '' && preg_match('/^chk_[A-Za-z0-9_]+$/', $checkout_id)) {
+            $payment = $this->repository->find_by_checkout_id($checkout_id);
+        } else {
+            return new \WP_REST_Response(array('error' => 'invalid_payment_lookup'), 400);
+        }
         if (!$payment) {
             return new \WP_REST_Response(array('error' => 'payment_not_found'), 404);
         }
