@@ -8,7 +8,7 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sandbox-first Bachs checkout for WordPress with optional Bit Form integrations.
+Sandbox-first Bachs checkout for WordPress with optional Bit Form and Fluent Forms integrations.
 
 == Description ==
 
@@ -20,9 +20,9 @@ Current foundation:
 * Payment transaction and webhook event tables.
 * Server-side embedded checkout session client and orchestration service.
 * Bachs V2 webhook signature verification and event deduplication.
-* A guarded adapter for Bit Form Pro's documented custom-payment webhook lifecycle when that optional integration is installed.
+* A guarded adapter for Bit Form Pro's documented custom-payment webhook lifecycle.\n* Fluent Forms Pro payment API capability detection; its payment processor is not yet implemented.
 
-The standalone checkout UI and public session-creation route are not yet complete. The Bit Form frontend/payment-field bridge is also outstanding. The native Bit Form gateway selector integration is not confirmed by Bit Apps' public extension documentation.
+The standalone checkout UI and public session-creation route are not yet complete. The Bit Form frontend/payment-field bridge and Fluent Forms Pro processor are also outstanding. The native Bit Form gateway selector integration is not confirmed by Bit Apps' public extension documentation.
 
 == Installation ==
 
@@ -54,7 +54,7 @@ No. Live mode is intentionally unavailable.
 
 = Is the plugin ready for production? =
 
-No. The Bit Form frontend/payment-field initiation flow and real end-to-end sandbox testing are still outstanding.
+No. The standalone checkout flow, Bit Form frontend/payment-field initiation, Fluent Forms Pro processor and real end-to-end sandbox testing are still outstanding.
 
 == Changelog ==
 
