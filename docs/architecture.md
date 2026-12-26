@@ -2,9 +2,9 @@
 
 ## Product boundary
 
-Ship one independently installable WordPress plugin. Its core owns Bachs credentials, checkout creation, webhook verification, diagnostics, standalone checkout UI and transaction records. Bit Form and Bit Form Pro are optional adapters; neither may be a hard dependency for core operation.
+Ship one independently installable WordPress plugin. Its core owns Bachs credentials, checkout creation, webhook verification, diagnostics, standalone checkout UI and transaction records. Bit Form, Bit Form Pro, and Fluent Forms Pro are optional adapters; none may be a hard dependency for core operation.
 
-The first milestone is a **standalone Bachs checkout**, with optional Bit Form Pro payment-entry handoff. Do not make Bit Form Pro a prerequisite for core payment processing. The sandbox foundation now includes admin credential storage, transaction/event tables, a server-side embedded checkout client, checkout orchestration, and a signed webhook route. The standalone checkout UI/session endpoint and Bit Form entry-creation/success-persistence bridge remain unimplemented. Keep the Bit Form adapter isolated so a future officially supported native gateway adapter can be introduced without replacing the Bachs API client or payment domain logic.
+The first milestone is a **standalone Bachs checkout**, with optional Bit Form Pro and Fluent Forms Pro payment-entry handoffs. Do not make Bit Form Pro a prerequisite for core payment processing. The sandbox foundation now includes admin credential storage, transaction/event tables, a server-side embedded checkout client, checkout orchestration, and a signed webhook route. The standalone checkout UI/session endpoint and Bit Form entry-creation/success-persistence bridge remain unimplemented. Keep the Bit Form adapter isolated so a future officially supported native gateway adapter can be introduced without replacing the Bachs API client or payment domain logic.
 
 ## Proposed module layout
 
@@ -58,7 +58,7 @@ The Bit Form adapter forwards a verified event through WordPress' internal REST 
 7. **Persist:** Persist the verified payment in the plugin's own transaction ledger in all modes. If the optional Bit Form Pro integration is available and the payment belongs to a Bit Form entry, additionally feed it into Bit Form's `bitform_custom_payment_verify` / `bitform_custom_payment_transaction_success` lifecycle and documented `savePaymentInfo()` method.
 8. **Acknowledge:** Return a successful webhook response only after durable processing or safe idempotent acceptance. Return a retryable error if a transient failure prevents processing.
 
-The exact sequencing between Bit Form's pending entry creation and checkout launch is a required integration test, not an assumption.
+The exact sequencing between each form builder's pending submission/entry creation and checkout launch is a required integration test, not an assumption. Fluent Forms uses its documented Pro BasePaymentMethod/BaseProcessor extension API; do not mark its adapter ready until the class registration, payment action and verified webhook reconciliation have been tested against licensed Pro releases.
 
 ## Settings
 
