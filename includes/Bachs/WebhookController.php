@@ -126,7 +126,7 @@ final class WebhookController
         } elseif ($event_type === 'collection.underpaid') {
             if ($checkout_id !== '') {
                 $payment = $this->repository->find_by_checkout_id($checkout_id);
-                if ($payment && $payment['status'] !== 'bitform_saved' && !$this->repository->update_status($checkout_id, 'underpaid')) {
+                if ($payment && in_array($payment['status'], array('pending', 'underpaid'), true) && !$this->repository->update_status($checkout_id, 'underpaid')) {
                     return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
                 }
                 $outcome = $payment ? 'underpaid' : 'unknown_checkout';
@@ -134,7 +134,7 @@ final class WebhookController
         } elseif ($event_type === 'collection.failed') {
             if ($checkout_id !== '') {
                 $payment = $this->repository->find_by_checkout_id($checkout_id);
-                if ($payment && $payment['status'] !== 'bitform_saved' && !$this->repository->update_status($checkout_id, 'failed')) {
+                if ($payment && in_array($payment['status'], array('pending', 'failed'), true) && !$this->repository->update_status($checkout_id, 'failed')) {
                     return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
                 }
                 $outcome = $payment ? 'failed' : 'unknown_checkout';
