@@ -147,6 +147,27 @@ namespace {
         throw new \RuntimeException('A later exact successful payment did not recover the transaction from underpaid.');
     }
 
+    $wpdb->payment['status'] = 'paid_verified';
+    $mismatch_event = array(
+        'id' => 'evt_unit_conflicting_late_event',
+        'type' => 'checkout.completed',
+        'data' => array(
+            'checkout_id' => 'chk_unit_123',
+            'reference' => 'bfbg-unit-reference',
+            'amount' => '9.00',
+            'currency' => 'USD',
+            'payment_status' => 'paid',
+            'metadata' => array(),
+        ),
+    );
+    $mismatch_body = json_encode($mismatch_event);
+    $mismatch_signature = hash_hmac('sha256', $timestamp . '.' . $mismatch_body, 'whsec_unit_test_secret');
+    $mismatch_request = new WP_REST_Request($mismatch_body, array('x-bachs-signature-v2' => 't=' . $timestamp . ',v1=' . $mismatch_signature));
+    $mismatch_response = $controller->handle($mismatch_request);
+    if ($mismatch_response->get_status() !== 200 || $wpdb->payment['status'] !== 'paid_verified') {
+        throw new \\RuntimeException('A mismatched late event downgraded an already verified payment.');
+    }
+
     $wpdb->payment['status'] = 'pending';
     $expired_event = array(
         'id' => 'evt_unit_checkout_expired',
