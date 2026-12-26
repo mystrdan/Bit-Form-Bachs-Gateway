@@ -5,8 +5,16 @@ namespace FluentFormPro\Payments\PaymentMethods {
         define('ABSPATH', __DIR__);
     }
 
-    class BasePaymentMethod {}
-    class BaseProcessor {}
+    class BasePaymentMethod
+    {
+        public function getGlobalFields() {}
+        public function getGlobalSettings() {}
+    }
+    class BaseProcessor
+    {
+        public function init() {}
+        public function handlePaymentAction() {}
+    }
 }
 
 namespace {
