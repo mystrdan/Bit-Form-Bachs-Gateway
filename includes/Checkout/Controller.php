@@ -50,6 +50,7 @@ final class Controller
         $id = wp_unique_id('bfbg-checkout-');
         wp_enqueue_script('bfbg-bachs-elements');
         wp_enqueue_script('bfbg-checkout');
+        wp_enqueue_style('bfbg-checkout');
 
         ob_start();
         ?>
