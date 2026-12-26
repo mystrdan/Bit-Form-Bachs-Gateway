@@ -16,7 +16,7 @@ An independently installable WordPress plugin for Bachs payments, with optional 
 
 ## Optional form-builder integrations
 
-Bit Form, Bit Form Pro, Fluent Forms and Fluent Forms Pro are optional integrations, not plugin dependencies. The plugin must install, activate, configure Bachs, create and reconcile its own standalone checkouts, and retain its own transaction records when neither form builder is installed. Bit Form Pro uses its documented custom-payment webhook lifecycle. Fluent Forms Pro exposes documented BasePaymentMethod and BaseProcessor extension classes; the Bachs adapter for that API is still being built and must not be represented as ready. Missing form-builder or Pro capability must never disable standalone checkout.
+Bit Form, Bit Form Pro, Fluent Forms and Fluent Forms Pro are optional integrations, not plugin dependencies. The standalone checkout and transaction ledger work without either builder. Bit Form Pro's documented custom-payment webhook integration is present but still needs a licensed Pro end-to-end test. Fluent Forms Pro exposes `BasePaymentMethod` and `BaseProcessor` extension classes, including payment-method registration and a submission payment-processing lifecycle; the Bachs-specific processor and webhook-to-submission reconciliation are not yet implemented. Missing form-builder or Pro capability must never disable standalone checkout.
 
 ## Compatibility policy
 
@@ -42,16 +42,14 @@ A true native gateway listing remains a compatibility blocker until Bit Apps sup
 
 ## Planned milestones
 
-1. **Research baseline** — confirm Bit Form Pro requirements and Bachs API/webhook contract. (In progress.)
-2. **Plugin foundation** — activation checks, settings, environment separation, diagnostics and uninstall-safe behavior.
-3. **Bachs sandbox client** — server-side checkout creation with strict input validation and idempotency.
-4. **Webhook verification** — raw-body signature verification, timestamp tolerance, event deduplication and payment reconciliation.
-5. **Standalone checkout** — own shortcode, signed configuration, secure server-side session creation, embedded Bachs Elements and webhook reconciliation without Bit Form. (Implementation slice added; sandbox E2E QA outstanding.)
-6. **Optional Bit Form Pro adapter** — documented verification filter and payment-success action; save payment only after verified server-side confirmation.
-7. **Optional Fluent Forms Pro adapter** — documented BasePaymentMethod/BaseProcessor integration; verify actual processor and submission lifecycle before enabling.
-8. **Automated tests** — signature, replay, duplicate event, wrong amount/currency/reference, missing metadata, API failure and compatibility tests.
-9. **Local WordPress QA** — install and test against the user's licensed Bit Form Pro installation and a Bachs sandbox account.
-10. **Native gateway feasibility** — revisit only with a supported Bit Form extension contract.
+1. **Plugin foundation and sandbox client** — implemented; additional QA ongoing.
+2. **Webhook verification and reconciliation** — implemented for checkout.completed and collection.succeeded; end-to-end sandbox verification outstanding.
+3. **Standalone checkout** — shortcode, signed configuration, REST session creation, Bachs Elements Payment Element and status endpoint implemented; sandbox E2E QA outstanding.
+4. **Admin transaction ledger** — read-only latest-50 transaction view implemented.
+5. **Bit Form Pro adapter** — documented custom-payment callback implemented; licensed Pro compatibility testing outstanding.
+6. **Fluent Forms Pro adapter** — documented extension points researched; payment method and processor not yet enabled.
+7. **Automated tests and local WordPress QA** — continue expanding test coverage and test with real installed plugin versions.
+8. **Native Bit Form gateway feasibility** — revisit only with a supported registration contract.
 
 ## Requirements (provisional)
 
@@ -63,11 +61,11 @@ A true native gateway listing remains a compatibility blocker until Bit Apps sup
 ## Current implementation
 
 - WordPress admin page under Settings → Bit Form Bachs stores sandbox credentials without displaying saved values and exposes the webhook endpoint.
-- The connection test calls Bachs' sandbox checkout-settings endpoint.
+- The connection test calls Bachs' sandbox checkout-settings endpoint.\n- A read-only transaction ledger is available under Settings → Bachs Transactions and shows the latest 50 local transactions.
 - Payment and webhook-event tables are created on activation.
-- Checkout session creation uses Bachs embedded mode and server-side pricing, metadata and idempotency headers.
+- Checkout session creation uses Bachs embedded mode and server-side pricing, metadata and idempotency headers.\n- The `[bfbg_checkout amount="25.00" currency="NGN"]` shortcode renders the standalone Bachs Elements Payment Element. Its amount/currency configuration is HMAC-signed server-side; the REST endpoint does not accept a client-modified price.\n- Standalone checkout session creation is rate-limited, and the browser receives only a short-lived Bachs client secret plus an opaque payment-status token.\n- Both `checkout.completed` and `collection.succeeded` events are recognized, with amount/currency/reference checks before the local record is marked paid.
 - Bachs webhook events are verified against the raw request body, checked for freshness, matched to checkout amount/currency/reference and Bit Form metadata, then deduplicated.
-- A verified paid event is forwarded internally to Bit Form's documented custom-payment route. The adapter verifies the local paid state and calls the documented `savePaymentInfo()` API.
+- A verified paid Bit Form event is forwarded internally to Bit Form's documented custom-payment route. The adapter verifies the local paid state and calls the documented `savePaymentInfo()` API.\n- Fluent Forms Pro capability detection and API research are present; no Bachs Fluent Forms payment processor is enabled yet.
 - Use `[bfbg_checkout amount="25.00" currency="NGN"]` to render the standalone checkout on a WordPress page. Amount and currency are signed into the server-rendered shortcode configuration; the public REST endpoint does not accept a client-edited price. The page loads the Bachs sandbox Elements SDK and mounts its Payment Element. Payment confirmation remains server-authoritative: the browser only displays progress, while the signed Bachs webhook updates the transaction. The standalone flow has not yet passed a real sandbox checkout on a WordPress installation. Bit Form and Fluent Forms handoffs are not yet complete. Do not use this development build to collect real customer payments.
 
 ## Documentation
