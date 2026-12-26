@@ -6,7 +6,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once BFBG_PATH . 'includes/BitForm/Compatibility.php';\nrequire_once BFBG_PATH . 'includes/BitForm/CustomPaymentAdapter.php';
+require_once BFBG_PATH . 'includes/BitForm/Compatibility.php';
+require_once BFBG_PATH . 'includes/BitForm/CustomPaymentAdapter.php';
 require_once BFBG_PATH . 'includes/Admin/Settings.php';
 require_once BFBG_PATH . 'includes/Payments/Schema.php';
 require_once BFBG_PATH . 'includes/Payments/TransactionRepository.php';
@@ -50,7 +51,7 @@ final class Plugin
             );
         }
 
-        Payments\\Schema::install();
+        Payments\Schema::install();
     }
 
     public function boot(): void
@@ -67,14 +68,18 @@ final class Plugin
             dirname(plugin_basename(BFBG_FILE)) . '/languages'
         );
 
-        $settings = new Admin\\Settings();
+        $settings = new Admin\Settings();
         $settings->register();
 
-        $repository = new Payments\\TransactionRepository();
-        $webhook = new Bachs\\WebhookController(
+        $repository = new Payments\TransactionRepository();
+        $bitform_adapter = new BitForm\CustomPaymentAdapter($repository);
+        $bitform_adapter->register();
+
+        $webhook = new Bachs\WebhookController(
             $settings,
-            new Bachs\\WebhookVerifier(),
-            $repository
+            new Bachs\WebhookVerifier(),
+            $repository,
+            $bitform_adapter
         );
         $webhook->register();
 
