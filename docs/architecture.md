@@ -2,9 +2,9 @@
 
 ## Product boundary
 
-Ship one independently installable WordPress plugin. It owns Bachs credentials, checkout creation, webhook verification, diagnostics and the adapter that communicates with Bit Form Pro's documented custom-payment contract.
+Ship one independently installable WordPress plugin. Its core owns Bachs credentials, checkout creation, webhook verification, diagnostics, standalone checkout UI and transaction records. Bit Form and Bit Form Pro are optional adapters; neither may be a hard dependency for core operation.
 
-The first milestone is a **custom-payment adapter**, not a claimed native Bit Form gateway tile. The sandbox foundation now includes admin credential storage, transaction/event tables, a server-side embedded checkout client, checkout orchestration, and a signed webhook route. The Bit Form entry-creation and success-persistence bridge remains unimplemented. Keep the Bit Form adapter isolated so a future officially supported native gateway adapter can be introduced without replacing the Bachs API client or payment domain logic.
+The first milestone is a **standalone Bachs checkout**, with optional Bit Form Pro payment-entry handoff. Do not make Bit Form Pro a prerequisite for core payment processing. The sandbox foundation now includes admin credential storage, transaction/event tables, a server-side embedded checkout client, checkout orchestration, and a signed webhook route. The standalone checkout UI/session endpoint and Bit Form entry-creation/success-persistence bridge remain unimplemented. Keep the Bit Form adapter isolated so a future officially supported native gateway adapter can be introduced without replacing the Bachs API client or payment domain logic.
 
 ## Proposed module layout
 
@@ -55,7 +55,7 @@ The Bit Form adapter forwards a verified event through WordPress' internal REST 
 4. **Receive:** Dedicated WordPress REST endpoint reads the raw request body, validates the Bachs signature and timestamp, then parses the event.
 5. **Reconcile:** Confirm event type, checkout/reference, amount, currency, payment status and stored Bit Form metadata. Where required, retrieve checkout/payment status from Bachs server-to-server.
 6. **Deduplicate:** Atomically claim the Bachs event ID. Repeated delivery must not create a second payment record.
-7. **Persist:** Only after all checks pass, feed the verified payment into Bit Form's `bitform_custom_payment_verify` / `bitform_custom_payment_transaction_success` lifecycle and the documented `savePaymentInfo()` method.
+7. **Persist:** Persist the verified payment in the plugin's own transaction ledger in all modes. If the optional Bit Form Pro integration is available and the payment belongs to a Bit Form entry, additionally feed it into Bit Form's `bitform_custom_payment_verify` / `bitform_custom_payment_transaction_success` lifecycle and documented `savePaymentInfo()` method.
 8. **Acknowledge:** Return a successful webhook response only after durable processing or safe idempotent acceptance. Return a retryable error if a transient failure prevents processing.
 
 The exact sequencing between Bit Form's pending entry creation and checkout launch is a required integration test, not an assumption.
