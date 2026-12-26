@@ -146,6 +146,6 @@ final class TransactionRepository
             array('%s')
         );
 
-        return $updated !== false;
+        return $updated === 1;
     }
 }
