@@ -10,6 +10,7 @@ require_once BFBG_PATH . 'includes/BitForm/Compatibility.php';
 require_once BFBG_PATH . 'includes/BitForm/CustomPaymentAdapter.php';
 require_once BFBG_PATH . 'includes/FluentForms/Compatibility.php';
 require_once BFBG_PATH . 'includes/Admin/Settings.php';
+require_once BFBG_PATH . 'includes/Admin/Transactions.php';
 require_once BFBG_PATH . 'includes/Payments/Schema.php';
 require_once BFBG_PATH . 'includes/Payments/TransactionRepository.php';
 require_once BFBG_PATH . 'includes/Payments/CheckoutService.php';
@@ -80,6 +81,7 @@ final class Plugin
         });
 
         $repository = new Payments\TransactionRepository();
+        (new Admin\Transactions($repository))->register();
         (new Checkout\Controller($settings, $repository))->register();
         $compatibility = new BitForm\Compatibility();
         $bitform_adapter = null;
