@@ -19,6 +19,9 @@ namespace {
     function esc_html__($value) { return esc_html($value); }
     function esc_url($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
     function rest_url($path) { return 'https://merchant.example/wp-json/' . $path; }
+    function get_permalink() { return 'https://merchant.example/checkout/'; }
+    function home_url($path = '/') { return 'https://merchant.example' . $path; }
+    function add_query_arg($key, $value, $url) { return $url . (strpos($url, '?') === false ? '?' : '&') . rawurlencode($key) . '=' . rawurlencode($value); }
     function wp_create_nonce($action) { return 'test-nonce'; }
     function wp_salt($scheme = 'auth') { return 'test-salt-for-unit-test-only'; }
     function wp_json_encode($value) { return json_encode($value); }
@@ -48,7 +51,7 @@ namespace {
     $method = new \ReflectionMethod($controller, 'verify_config');
     $method->setAccessible(true);
     $config = $method->invoke($controller, html_entity_decode($matches[1], ENT_QUOTES, 'UTF-8'));
-    if ($config !== array('amount' => '25.50', 'currency' => 'NGN')) {
+    if ($config !== array('amount' => '25.50', 'currency' => 'NGN', 'success_url' => 'https://merchant.example/checkout/?bfbg_return=1')) {
         throw new \RuntimeException('Signed checkout configuration did not preserve the configured amount and currency.');
     }
 
