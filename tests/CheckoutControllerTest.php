@@ -60,6 +60,11 @@ namespace {
         throw new \RuntimeException('Tampered checkout configuration was accepted.');
     }
 
+    $normalized = $controller->render_shortcode(array('amount' => '00025.5', 'currency' => 'NGN'));
+    if (strpos($normalized, 'NGN 25.50') === false) {
+        throw new \\RuntimeException('The displayed shortcode amount was not normalized to the charge amount.');
+    }
+
     $invalid = $controller->render_shortcode(array('amount' => '0', 'currency' => 'NGN'));
     if (strpos($invalid, 'configuration is invalid') === false) {
         throw new \RuntimeException('Invalid shortcode amount was not rejected.');
