@@ -16,6 +16,35 @@ final class Client
         $this->settings = $settings;
     }
 
+    public function get_checkout_settings()
+    {
+        $api_key = $this->settings->get_api_key();
+        if ($api_key === '' || strpos($api_key, 'sk_sandbox_') !== 0) {
+            return new \\WP_Error('bfbg_missing_sandbox_key', __('A valid Bachs sandbox key is required.', 'bit-form-bachs-gateway'));
+        }
+
+        $response = wp_remote_get(
+            self::SANDBOX_API . '/v1/accounts/checkout/settings',
+            array(
+                'timeout' => 15,
+                'redirection' => 0,
+                'headers' => array('Authorization' => 'Bearer ' . $api_key),
+            )
+        );
+
+        if (is_wp_error($response)) {
+            return new \\WP_Error('bfbg_bachs_network_error', __('Could not connect to Bachs sandbox.', 'bit-form-bachs-gateway'));
+        }
+
+        $status = (int) wp_remote_retrieve_response_code($response);
+        $body = json_decode(wp_remote_retrieve_body($response), true);
+        if ($status < 200 || $status >= 300 || !is_array($body)) {
+            return new \\WP_Error('bfbg_bachs_connection_failed', __('Bachs sandbox connection check failed. Verify the key and its permissions.', 'bit-form-bachs-gateway'), array('http_status' => $status));
+        }
+
+        return $body;
+    }
+
     public function create_embedded_checkout(array $args)
     {
         $api_key = $this->settings->get_api_key();
