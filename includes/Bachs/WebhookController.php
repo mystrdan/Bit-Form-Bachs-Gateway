@@ -95,7 +95,7 @@ final class WebhookController
             ) {
                 if (in_array($payment['status'], array('pending', 'underpaid', 'failed'), true)) {
                     if (!$this->repository->update_status($checkout_id, 'review')) {
-                        return new \\WP_REST_Response(array('error' => 'payment_update_failed'), 500);
+                        return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
                     }
                     $outcome = 'mismatch';
                 } else {
