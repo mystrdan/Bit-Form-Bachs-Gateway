@@ -131,6 +131,14 @@ final class WebhookController
             } else {
                 $outcome = 'not_paid';
             }
+        } elseif ($event_type === 'checkout.expired') {
+            if ($checkout_id !== '') {
+                $payment = $this->repository->find_by_checkout_id($checkout_id);
+                if ($payment && $payment['status'] === 'pending' && !$this->repository->update_status($checkout_id, 'expired')) {
+                    return new \WP_REST_Response(array('error' => 'payment_update_failed'), 500);
+                }
+                $outcome = $payment ? 'expired' : 'unknown_checkout';
+            }
         } elseif ($event_type === 'collection.underpaid') {
             if ($checkout_id !== '') {
                 $payment = $this->repository->find_by_checkout_id($checkout_id);
