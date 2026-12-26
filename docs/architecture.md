@@ -41,6 +41,12 @@ bitform-bachs-gateway/
 
 Avoid a React build or Node runtime dependency in the WordPress plugin. Use WordPress/PHP primitives unless a concrete frontend requirement justifies a small isolated script.
 
+## Implemented sandbox foundation
+
+The current code includes the settings screen, sandbox API client, embedded session orchestration service, database schema/repository, V2 signature verifier, REST webhook controller and Bit Form custom-payment adapter. The service is not yet invoked by a Bit Form payment field or frontend flow. The webhook route is registered at `/wp-json/bfbg/v1/webhook`; configure that URL in the Bachs sandbox webhook settings. The admin settings page displays the endpoint and can test the sandbox API key against checkout settings.
+
+The Bit Form adapter forwards a verified event through WordPress' internal REST dispatcher to the documented Bit Form Pro custom-payment route. Its verification filter only accepts a matching local payment in `paid_verified` state, and its success action claims the transaction before calling `savePaymentInfo()`. This sequence remains provisional until it is exercised against the actual licensed Pro plugin.
+
 ## Payment lifecycle
 
 1. **Prepare:** Bit Form's documented frontend integration must provide a trustworthy pending entry context. Validate form ID, entry ID and payment field key server-side. Do not assume the entry lifecycle until tested against the installed Pro version.
