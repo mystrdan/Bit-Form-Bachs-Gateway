@@ -48,13 +48,16 @@ A true native gateway listing remains a compatibility blocker until Bit Apps sup
 4. **Webhook verification** — raw-body signature verification, timestamp tolerance, event deduplication and payment reconciliation.
 5. **Standalone checkout** — own shortcode, signed configuration, secure server-side session creation, embedded Bachs Elements and webhook reconciliation without Bit Form. (Implementation slice added; sandbox E2E QA outstanding.)
 6. **Optional Bit Form Pro adapter** — documented verification filter and payment-success action; save payment only after verified server-side confirmation.
-7. **Optional Fluent Forms Pro adapter** — documented BasePaymentMethod/BaseProcessor integration; verify actual processor and submission lifecycle before enabling.\n8. **Automated tests** — signature, replay, duplicate event, wrong amount/currency/reference, missing metadata, API failure and compatibility tests.\n9. **Local WordPress QA** — install and test against the user's licensed Bit Form Pro installation and a Bachs sandbox account.
+7. **Optional Fluent Forms Pro adapter** — documented BasePaymentMethod/BaseProcessor integration; verify actual processor and submission lifecycle before enabling.
+8. **Automated tests** — signature, replay, duplicate event, wrong amount/currency/reference, missing metadata, API failure and compatibility tests.
+9. **Local WordPress QA** — install and test against the user's licensed Bit Form Pro installation and a Bachs sandbox account.
 10. **Native gateway feasibility** — revisit only with a supported Bit Form extension contract.
 
 ## Requirements (provisional)
 
 - WordPress and PHP minimums will be set after the supported Bit Form Pro compatibility range is verified.
-- Bit Form and Bit Form Pro are optional. Bit Form Pro is needed only for its optional payment-entry handoff.\n- Fluent Forms and Fluent Forms Pro are optional. Fluent Forms Pro is needed only for its optional payment-method integration.
+- Bit Form and Bit Form Pro are optional. Bit Form Pro is needed only for its optional payment-entry handoff.
+- Fluent Forms and Fluent Forms Pro are optional. Fluent Forms Pro is needed only for its optional payment-method integration.
 - A Bachs sandbox account and appropriately scoped sandbox API key are required for end-to-end payment tests.
 
 ## Current implementation
