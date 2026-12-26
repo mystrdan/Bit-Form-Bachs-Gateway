@@ -34,3 +34,6 @@ jobs:
 
       - name: Run Fluent Forms capability test
         run: php tests/FluentFormsCompatibilityTest.php
+
+      - name: Run Fluent Forms optional dependency test
+        run: php tests/FluentFormsOptionalTest.php
