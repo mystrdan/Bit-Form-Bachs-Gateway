@@ -33,7 +33,7 @@ final class CustomPaymentAdapter
             'checkout_id' => (string) $payment['checkout_id'],
             'reference' => (string) $payment['reference'],
             'paymentType' => 'Bachs',
-            'transactionId' => isset($event_data['charge']['id']) ? (string) $event_data['charge']['id'] : '',
+            'transactionId' => isset($event_data['charge']['id']) ? (string) $event_data['charge']['id'] : (isset($event_data['charge_id']) ? (string) $event_data['charge_id'] : ''),
             'metadata' => array(
                 'formID' => (string) $payment['form_id'],
                 'entryID' => (string) $payment['entry_id'],
