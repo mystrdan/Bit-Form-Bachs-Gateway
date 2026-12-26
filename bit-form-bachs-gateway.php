@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: Bit Form – Bachs Gateway
- * Description: Sandbox-first Bachs payment integration for Bit Form Pro.
+ * Description: Sandbox-first Bachs checkout for WordPress, with optional Bit Form integrations.
  * Version: 0.1.0
  * Requires at least: 6.5
  * Requires PHP: 8.0
- * Author: Kontra
+ * Author: Bit Form Bachs Gateway contributors
  * Text Domain: bit-form-bachs-gateway
  */
 
