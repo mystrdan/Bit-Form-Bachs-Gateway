@@ -115,7 +115,7 @@ final class WebhookController
 
                     if (($payment['integration'] ?? 'bitform') === 'bitform') {
                         if ($this->bitform_adapter === null) {
-                            return new \\WP_REST_Response(array('error' => 'bitform_integration_unavailable'), 503);
+                            return new \WP_REST_Response(array('error' => 'bitform_integration_unavailable'), 503);
                         }
                         $forwarded = $this->bitform_adapter->forward_verified_payment($payment, $data);
                         if (is_wp_error($forwarded)) {
