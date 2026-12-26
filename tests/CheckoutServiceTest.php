@@ -89,6 +89,15 @@ namespace {
         throw new RuntimeException('A cross-site checkout return URL was not rejected.');
     }
 
+    $insecure_return = $service->create(array(
+        'amount' => '12.50',
+        'currency' => 'USD',
+        'success_url' => 'http://merchant.example/checkout/return',
+    ));
+    if (!is_wp_error($insecure_return) || $insecure_return->get_error_code() !== 'bfbg_invalid_return_url') {
+        throw new RuntimeException('An HTTP checkout return URL was not rejected.');
+    }
+
     $invalid = $service->create(array('amount' => '12.50', 'currency' => 'USD', 'integration' => 'unknown'));
     if (!is_wp_error($invalid) || $invalid->get_error_code() !== 'bfbg_invalid_integration') {
         throw new RuntimeException('Unknown integration modes must be rejected.');
