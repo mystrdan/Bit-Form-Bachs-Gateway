@@ -44,6 +44,33 @@ The public payment docs show a fixed list of gateways and document the custom we
 - Verify the documented `savePaymentInfo()` behavior and error handling on the installed Pro release.
 - Test compatibility against the user's licensed installation; public docs alone cannot prove runtime compatibility.
 
+## Fluent Forms
+
+### Documented payment extension API
+
+Fluent Forms publishes a developer extension path for custom payment methods. Its documentation describes:
+
+- `FluentFormPro\\Payments\\PaymentMethods\\BasePaymentMethod` for exposing a payment method and its global settings.
+- `FluentFormPro\\Payments\\PaymentMethods\\BaseProcessor` for processing submissions and updating Fluent Forms payment/transaction state.
+- The `fluentform/available_payment_methods` filter to expose a method in the payment method field.
+- The `fluentform/process_payment_{method}` action for processing a selected method.
+- The `fluentform/payment_frameless_{method}` action for handling the return flow.
+
+The documented base classes are included by Fluent Forms Pro, so the Bachs integration is an optional Pro adapter. Fluent Forms Free or no Fluent Forms installation must not affect standalone Bachs checkout.
+
+### Current implementation status
+
+The repository now detects the documented Pro payment-method and processor classes and includes a CI capability test. This is groundwork only: the Bachs processor, registration lifecycle, transaction reconciliation, and sandbox tests against a licensed Fluent Forms Pro installation have not yet been implemented. The capability detector intentionally does not claim that Fluent Forms checkout is ready.
+
+Before enabling the method in a live form, verify the class loading/registration lifecycle and method signatures against supported Fluent Forms Pro releases. Map the Fluent Forms submission ID and form ID to the local transaction, create the Bachs session server-side, and update Fluent Forms submission/transaction state only after the signed Bachs webhook has independently confirmed the exact amount, currency and reference. Browser return is not payment proof. Subscriptions and recurring payments are out of scope for the first integration.
+
+### References
+
+- Fluent Forms Base Payment Method: https://developers.fluentforms.com/api/classes/base-payment-method/
+- Fluent Forms Base Processor: https://developers.fluentforms.com/api/classes/base-processor/
+- Fluent Forms payment filters: https://developers.fluentforms.com/hooks/filters/payment/
+- Fluent Forms payment form setup: https://docs.fluentforms.com/create-a-payment-form
+
 ## Bachs
 
 ### Environments and credentials
@@ -108,6 +135,8 @@ Bit Form release notes show why pair testing matters: Bit Form 3.4.0 raised the 
 | Bit Form Pro payment fields | Pro required | Documented |
 | Bit Form custom payment callback | Verification filter + success action documented | Documented |
 | Bit Form native gateway registration | No public extension contract found | Blocked / unconfirmed |
+| Fluent Forms Pro payment API | BasePaymentMethod + BaseProcessor documented | API documented; adapter not implemented |
+| Fluent Forms Free compatibility | Standalone core independent; custom payment API is Pro | Standalone only; no Fluent Forms handoff |
 | Bachs sandbox credentials | Separate sandbox API and simulated charges | Documented |
 | Bachs embedded checkout creation | `ui_mode: embedded`, `checkout_id`, `client_secret`; browser initializes Elements | Documented; not yet implemented |
 | Bachs embedded crypto selection | `cryptoAssets`, `updateCryptoAsset()`, deposit instructions | Documented; not yet implemented |
