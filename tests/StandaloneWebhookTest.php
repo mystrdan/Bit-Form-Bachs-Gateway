@@ -125,6 +125,28 @@ namespace {
         throw new \RuntimeException('A duplicate Bachs event was not safely deduplicated.');
     }
 
+    $wpdb->payment['status'] = 'underpaid';
+    $recovery_event = array(
+        'id' => 'evt_unit_checkout_recovered',
+        'type' => 'checkout.completed',
+        'data' => array(
+            'checkout_id' => 'chk_unit_123',
+            'reference' => 'bfbg-unit-reference',
+            'amount' => '10.00',
+            'currency' => 'USD',
+            'payment_status' => 'paid',
+            'charge' => array('id' => 'ch_unit_recovered'),
+            'metadata' => array(),
+        ),
+    );
+    $recovery_body = json_encode($recovery_event);
+    $recovery_signature = hash_hmac('sha256', $timestamp . '.' . $recovery_body, 'whsec_unit_test_secret');
+    $recovery_request = new WP_REST_Request($recovery_body, array('x-bachs-signature-v2' => 't=' . $timestamp . ',v1=' . $recovery_signature));
+    $recovery_response = $controller->handle($recovery_request);
+    if ($recovery_response->get_status() !== 200 || $wpdb->payment['status'] !== 'paid_verified') {
+        throw new \\RuntimeException('A later exact successful payment did not recover the transaction from underpaid.');
+    }
+
     $wpdb->payment['status'] = 'pending';
     $expired_event = array(
         'id' => 'evt_unit_checkout_expired',
