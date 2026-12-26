@@ -14,6 +14,7 @@ final class Settings
     {
         add_action('admin_menu', array($this, 'add_menu'));
         add_action('admin_post_bfbg_save_settings', array($this, 'save'));
+        add_action('admin_post_bfbg_test_connection', array($this, 'test_connection'));
     }
 
     public function add_menu(): void
@@ -38,6 +39,7 @@ final class Settings
                 'sandbox_api_key' => '',
                 'webhook_secret' => '',
                 'debug_logging' => false,
+                'connection_test' => array(),
             )
         );
     }
@@ -94,8 +96,50 @@ final class Settings
                 </table>
                 <?php submit_button(__('Save sandbox settings', 'bit-form-bachs-gateway')); ?>
             </form>
+            <hr>
+            <h2><?php echo esc_html__('Connection test', 'bit-form-bachs-gateway'); ?></h2>
+            <?php if (!empty($settings['connection_test']['tested_at'])) : ?>
+                <p><?php echo esc_html__('Last checked:', 'bit-form-bachs-gateway'); ?> <?php echo esc_html($settings['connection_test']['tested_at']); ?> — <?php echo esc_html($settings['connection_test']['message'] ?? ''); ?></p>
+            <?php endif; ?>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                <input type="hidden" name="action" value="bfbg_test_connection">
+                <?php wp_nonce_field('bfbg_test_connection', 'bfbg_test_nonce'); ?>
+                <?php submit_button(__('Test Bachs sandbox connection', 'bit-form-bachs-gateway'), 'secondary'); ?>
+            </form>
         </div>
         <?php
+    }
+
+    public function test_connection(): void
+    {
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('You are not allowed to test this connection.', 'bit-form-bachs-gateway'));
+        }
+
+        check_admin_referer('bfbg_test_connection', 'bfbg_test_nonce');
+
+        $settings = $this->get();
+        $result = (new \\BFBG\\Bachs\\Client($this))->get_checkout_settings();
+        if (is_wp_error($result)) {
+            $settings['connection_test'] = array(
+                'tested_at' => current_time('mysql'),
+                'message' => $result->get_error_message(),
+                'success' => false,
+            );
+        } else {
+            $enabled = isset($result['enabled_payment_methods']) && is_array($result['enabled_payment_methods'])
+                ? count($result['enabled_payment_methods'])
+                : 0;
+            $settings['connection_test'] = array(
+                'tested_at' => current_time('mysql'),
+                'message' => sprintf(__('Connected. %d payment method groups returned.', 'bit-form-bachs-gateway'), $enabled),
+                'success' => true,
+            );
+        }
+
+        update_option(self::OPTION, $settings, false);
+        wp_safe_redirect(add_query_arg(array('page' => 'bfbg-settings', 'connection_tested' => '1'), admin_url('options-general.php')));
+        exit;
     }
 
     public function save(): void
