@@ -49,8 +49,8 @@ namespace {
     }
 
     $client = new FakeBachsClient();
-    $repository = new \\BFBG\\Payments\\TransactionRepository();
-    $service = new \\BFBG\\Payments\\CheckoutService($client, $repository);
+    $repository = new \BFBG\Payments\TransactionRepository();
+    $service = new \BFBG\Payments\CheckoutService($client, $repository);
 
     $result = $service->create(array('amount' => '12.5', 'currency' => 'usd'));
 
